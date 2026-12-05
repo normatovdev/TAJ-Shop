@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import logo from '../assets/Logo.png'
+import logowhite from '../assets/TajShop_tight_white.png'
 import { useFavorites } from '../context/FavoritesContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { ADDRESS, PHONE, EMAIL } from '../data/Shop.js'
@@ -104,9 +105,9 @@ const Layout = () => {
                 <div className="max-w-[1400px] mx-auto px-6 pt-12 pb-8 flex justify-between items-start gap-10 flex-wrap">
 
 
-                    <div className=" flex flex-col flex-[1.2] min-w-">
+                    <div className=" flex flex-col flex-[1.2] min-w-[75px]">
                         <div className="flex items-center gap-2.5 md:ml-20 mt-5">
-                            <img src={logo} alt="Logo" className='w-[220px] md:w-[350px] md:ml-20' />
+                            <img src={logowhite} alt="Logo" className='w-[220px] md:w-[350px] ' />
                         </div>
                     </div>
 
@@ -159,7 +160,7 @@ const Layout = () => {
                 </div>
                 <div className="border-t border-white/10">
                     <div className="max-w-[1400px] mx-auto px-6 py-4 flex justify-between flex-wrap gap-3 text- text-[#7A8A80]">
-                        <span>© 2026 GreenShop. Все права защищены.</span>
+                        <span>© 2026 TAJShop. Все права защищены.</span>
                         <div className="flex gap-6">
                             <a href="#">Политика конфиденциальности</a>
                             <a href="#">Условия использования</a>
