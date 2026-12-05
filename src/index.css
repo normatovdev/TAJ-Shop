@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-green: #0a9a3a;
+  --color-brand-green-hover: #078A32;
+  --color-brand-green-bright: #00C853;
+  --color-brand-green-action: #00A651;
+  --color-brand-green-link: #00ab3d;
+  --color-brand-green-light: #EAF7EC;
+  --color-brand-green-soft: #F0F9F1;
+  --color-brand-green-pale: #CFF0D6;
+  --color-brand-green-dark: #0F2A18;
+  --color-brand-green-muted: #2E4A35;
+  --color-brand-green-gray: #8A9A8F;
+  --color-brand-green-footer: #122A20;
+  --color-brand-green-footer-surface: #1E3D2F;
+  --color-brand-green-footer-text: #9AB0A6;
+  --color-brand-green-footer-muted: #7A8A80;
+  --color-brand-green-background: #eef8f0;
+  --color-brand-green-background-soft: #f3fbf4;
+  --color-brand-blue-gray: #5A6E80;
+  --color-brand-blue-gray-light: #D6E0E8;
+  --color-brand-blue-light: #E8EEFF;
+  --color-brand-blue-soft: #F2F6FF;
+  --color-brand-blue-pale: #D6E4FF;
+  --color-brand-sky: #5BB8FF;
+  --color-brand-sky-light: #D6EFFF;
+  --color-brand-gray: #9da0a8;
+  --color-brand-gray-muted: #7c828a;
+  --color-brand-red: #ef4444;
+  --color-brand-nav-active: rgba(22, 160, 47, 1);
+}
