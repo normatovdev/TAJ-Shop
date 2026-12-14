@@ -12,7 +12,7 @@
       // Тема и язык до загрузки React, чтобы страница не мигала белым
       try {
         var t = localStorage.getItem("theme");
-        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        if (t === "dark") {
           document.documentElement.classList.add("dark");
         }
         var l = localStorage.getItem("lang");

@@ -2,14 +2,14 @@ import { Link } from "react-router-dom";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
-import { Cart, Heart, Plus } from "@boxicons/react";
+import { Cart, Check, Heart } from "@boxicons/react";
 import Tilt from "./Tilt.jsx";
 
 const isAutoBadge = (b) => /^-\d+%$/.test(b || "");
 
 const ProductCards = ({ product }) => {
   const { favorites, toggleFavorite } = useFavorites();
-  const { cart, addToCart } = useCart();
+  const { cart, addToCart, removeFromCart } = useCart();
   const { t, tp, num, cur } = useI18n();
   const isFavorite = favorites.includes(product.id);
   const qty = cart.find((i) => i.id === product.id)?.qty || 0;
@@ -83,20 +83,18 @@ const ProductCards = ({ product }) => {
               <span className="ml-1 text-[0.7em] font-medium">{cur}</span>
             </span>
           </div>
+          {/* Первое нажатие кладёт товар в корзину, второе убирает. Цвет один, меняется значок */}
           <button
-            onClick={() => addToCart(product.id)}
-            aria-label={qty ? t("card.inCart", { n: qty }) : t("card.addCart")}
-            className={`relative flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full px-2.5 transition-colors sm:h-11 sm:px-3 ${
-              qty ? "bg-ink text-taj hover:bg-ink-soft dark:bg-taj dark:text-black dark:hover:bg-taj-hover" : "bg-taj text-black hover:bg-taj-hover"
-            }`}
+            onClick={() => (qty ? removeFromCart(product.id) : addToCart(product.id))}
+            aria-label={qty ? t("card.removeCart") : t("card.addCart")}
+            aria-pressed={qty > 0}
+            title={qty ? t("card.removeCart") : t("card.addCart")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-taj text-black transition-colors hover:bg-taj-hover sm:h-11 sm:w-11"
           >
             {qty ? (
-              <>
-                <Plus width={18} height={18} fill="currentColor" />
-                <span key={qty} className="animate-pop text-sm font-bold">{qty}</span>
-              </>
+              <Check key="in" width={24} height={24} fill="currentColor" className="animate-pop" />
             ) : (
-              <Cart width={22} height={22} fill="currentColor" />
+              <Cart key="out" width={22} height={22} fill="currentColor" />
             )}
           </button>
         </div>

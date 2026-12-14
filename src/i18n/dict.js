@@ -81,7 +81,7 @@ const ru = {
   "card.addFav": "Добавить в избранное",
   "card.removeFav": "Убрать из избранного",
   "card.addCart": "Добавить в корзину",
-  "card.inCart": "В корзине {n} шт. Добавить ещё",
+  "card.removeCart": "Убрать из корзины",
 
   "catalog.title": "Каталог",
   "catalog.lead": "Выберите категорию, чтобы увидеть только нужные товары.",
@@ -306,7 +306,7 @@ const en = {
   "card.addFav": "Add to favorites",
   "card.removeFav": "Remove from favorites",
   "card.addCart": "Add to cart",
-  "card.inCart": "{n} in cart. Add one more",
+  "card.removeCart": "Remove from cart",
 
   "catalog.title": "Catalog",
   "catalog.lead": "Pick a category to see only the products you need.",
@@ -532,7 +532,7 @@ const tg = {
   "card.addFav": "Ба интихобшудаҳо илова кардан",
   "card.removeFav": "Аз интихобшудаҳо хориҷ кардан",
   "card.addCart": "Ба сабад илова кардан",
-  "card.inCart": "Дар сабад {n} адад. Боз илова кардан",
+  "card.removeCart": "Аз сабад хориҷ кардан",
 
   "catalog.title": "Каталог",
   "catalog.lead": "Категорияро интихоб кунед, то танҳо молҳои лозимиро бинед.",
