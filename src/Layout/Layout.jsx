@@ -35,7 +35,7 @@ const IconLink = ({ to, label, Icon, count }) => {
         <Link
             to={to}
             aria-label={count ? t("header.count", { label, n: count }) : label}
-            className="relative flex h-11 items-center gap-2 rounded-full px-3 transition-colors hover:bg-paper"
+            className="relative flex h-10 items-center gap-2 rounded-full px-2 transition-colors hover:bg-paper sm:h-11 sm:px-3"
         >
             <Icon width={24} height={24} fill="currentColor" />
             <span className="hidden text-[15px] font-medium xl:inline">{label}</span>
@@ -65,7 +65,7 @@ const SearchForm = () => {
                 const q = query.trim()
                 navigate(q ? `/?q=${encodeURIComponent(q)}` : "/")
             }}
-            className="flex h-12 flex-1 items-center gap-2 rounded-full bg-paper pl-4 pr-1 transition-shadow focus-within:ring-2 focus-within:ring-ink"
+            className="flex h-11 flex-1 items-center gap-2 rounded-full bg-paper pl-4 pr-1 md:h-12 transition-shadow focus-within:ring-2 focus-within:ring-ink"
         >
             <Search width={22} height={22} fill="currentColor" className="shrink-0 text-ink-mute" />
             <input
@@ -76,7 +76,7 @@ const SearchForm = () => {
                 aria-label={t("search.label")}
                 className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-ink-mute"
             />
-            <button type="submit" className="h-10 shrink-0 rounded-full bg-ink px-5 text-sm font-semibold text-on-ink transition-colors hover:bg-ink-soft">
+            <button type="submit" className="h-9 shrink-0 rounded-full bg-ink px-4 md:h-10 md:px-5 text-sm font-semibold text-on-ink transition-colors hover:bg-ink-soft">
                 {t("search.submit")}
             </button>
         </form>
@@ -122,7 +122,7 @@ const Layout = () => {
     const pathname = useLocation().pathname.toLowerCase()
     const { favorites } = useFavorites()
     const { cart } = useCart()
-    const { user, isAdmin, logout } = useAuth()
+    const { user, isAdmin } = useAuth()
     const { t, money } = useI18n()
     const cartCount = cart.reduce((sum, item) => sum + item.qty, 0)
 
@@ -166,17 +166,18 @@ const Layout = () => {
             </div>
 
             <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
-                <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
+                <div className="wrap flex flex-wrap items-center gap-x-3 gap-y-2.5 py-2.5 md:gap-x-6 md:gap-y-3 md:py-3">
                     <Link to="/" aria-label={t("header.toHome")} className="shrink-0">
-                        <img src={logo} alt="TajShop" className="w-[124px] dark:hidden md:w-[150px]" />
-                        <img src={logowhite} alt="TajShop" className="hidden w-[124px] dark:block md:w-[150px]" />
+                        <img src={logo} alt="TajShop" className="w-[100px] dark:hidden sm:w-[124px] md:w-[150px]" />
+                        <img src={logowhite} alt="TajShop" className="hidden w-[100px] dark:block sm:w-[124px] md:w-[150px]" />
                     </Link>
 
                     <div className="order-last flex basis-full md:order-none md:basis-auto md:flex-1">
                         <SearchForm key={pathname} />
                     </div>
 
-                    <div className="ml-auto flex items-center md:ml-0">
+                    {/* На телефоне логотип и иконки в одной строке, поиск под ними */}
+                    <div className="ml-auto flex shrink-0 flex-nowrap items-center md:ml-0">
                         <IconLink to="/favorites" label={t("header.favorites")} Icon={Heart} count={favorites.length} />
                         <IconLink to="/cart" label={t("header.cart")} Icon={Cart} count={cartCount} />
                         {user ? (
@@ -186,21 +187,18 @@ const Layout = () => {
                                         {t("header.admin")}
                                     </Link>
                                 )}
-                                <Link to="/orders" aria-label={t("header.myOrders")} title={t("header.myOrders")} className="flex h-11 items-center gap-2 rounded-full px-3 hover:bg-paper">
+                                <Link to="/orders" aria-label={t("header.myOrders")} title={t("header.myOrders")} className="flex h-10 items-center gap-2 rounded-full px-2 hover:bg-paper sm:h-11 sm:px-3">
                                     <User width={24} height={24} fill="currentColor" />
                                     <span className="hidden max-w-[140px] truncate text-[15px] font-medium lg:block">
                                         {user.user_metadata?.name || user.email}
                                     </span>
                                 </Link>
-                                <button onClick={logout} className="h-11 rounded-full px-3 text-sm text-ink-mute hover:bg-paper hover:text-ink">
-                                    {t("header.logout")}
-                                </button>
                             </div>
                         ) : (
                             <IconLink to="/login" label={t("header.login")} Icon={User} />
                         )}
                         <button
-                            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-paper md:hidden"
+                            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-paper sm:h-11 sm:w-11 md:hidden"
                             onClick={() => setMenuOpen(!menuOpen)}
                             aria-expanded={menuOpen}
                             aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")}

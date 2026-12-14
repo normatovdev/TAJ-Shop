@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { DoorOpen, User } from "@boxicons/react";
 import { supabase } from "../lib/supabase.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
@@ -16,7 +17,8 @@ const fetchMyOrders = async (userId) => {
 };
 
 const MyOrders = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
   const { t, money, date } = useI18n();
   const [result, setResult] = useState(null);
   const userId = user?.id;
@@ -32,6 +34,29 @@ const MyOrders = () => {
   return (
     <div className="wrap">
       <PageHeader title={t("orders.title")} />
+
+      {user && (
+        <section aria-label={t("profile.label")} className="mb-4 flex flex-wrap items-center gap-4 rounded-[22px] bg-surface p-5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-taj text-black">
+            <User width={24} height={24} fill="currentColor" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">{user.user_metadata?.name || user.email}</p>
+            {user.user_metadata?.name && <p className="truncate text-sm text-ink-mute">{user.email}</p>}
+          </div>
+          <button
+            onClick={() => {
+              // Сначала уходим со страницы, иначе она сама перекинет на вход
+              navigate("/");
+              logout();
+            }}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#e0243c] px-5 font-semibold text-white transition-colors hover:bg-[#c41a30] sm:w-auto"
+          >
+            <DoorOpen width={20} height={20} fill="currentColor" />
+            {t("header.logout")}
+          </button>
+        </section>
+      )}
       {!result ? (
         <div className="h-[200px] animate-pulse rounded-[22px] bg-paper-deep" />
       ) : result.error ? (

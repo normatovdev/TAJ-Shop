@@ -181,6 +181,7 @@ const ru = {
   "done.questions": "Вопросы по заказу:",
 
   "orders.title": "Мои заказы",
+  "profile.label": "Профиль",
   "orders.loadErr": "Не удалось загрузить заказы. Обновите страницу.",
   "orders.empty": "Заказов пока нет",
   "orders.emptyHint": "Здесь появятся заказы, оформленные с этого аккаунта.",
@@ -406,6 +407,7 @@ const en = {
   "done.questions": "Questions about your order:",
 
   "orders.title": "My orders",
+  "profile.label": "Profile",
   "orders.loadErr": "Couldn't load your orders. Refresh the page.",
   "orders.empty": "No orders yet",
   "orders.emptyHint": "Orders placed from this account will appear here.",
@@ -632,6 +634,7 @@ const tg = {
   "done.questions": "Саволҳо оид ба фармоиш:",
 
   "orders.title": "Фармоишҳои ман",
+  "profile.label": "Профил",
   "orders.loadErr": "Фармоишҳо бор нашуданд. Саҳифаро нав кунед.",
   "orders.empty": "Ҳоло фармоиш нест",
   "orders.emptyHint": "Фармоишҳое, ки аз ин аккаунт дода мешаванд, дар ин ҷо пайдо мешаванд.",
