@@ -30,3 +30,8 @@
   --color-brand-red: #ef4444;
   --color-brand-nav-active: rgba(22, 160, 47, 1);
 }
+
+@keyframes slideProgress {
+  from { width: 0; }
+  to { width: 100%; }
+}

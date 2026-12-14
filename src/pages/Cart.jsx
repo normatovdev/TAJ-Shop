@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { products } from "../data/Products.js";
 import { FREE_DELIVERY_FROM, DELIVERY_PRICE, money } from "../data/Shop.js";
 import { useCart } from "../context/CartContext.jsx";
+import { useProducts } from "../data/useProducts.js";
 
 const PROMO_CODE = "GREEN10";
-const PROMO_DISCOUNT = 10000; // скидка по промокоду
+const PROMO_DISCOUNT = 10000; 
 
 
 
@@ -18,10 +18,9 @@ const plural = (n, one, few, many) => {
 };
 
 const Cart = () => {
+  const {products} = useProducts()
   const { cart, addToCart, decrease, removeFromCart } = useCart();
   const [promoInput, setPromoInput] = useState("");
-
-  
   const items = cart
     .map((item) => {
       const p = products.find((product) => product.id === item.id);
@@ -88,7 +87,6 @@ const Cart = () => {
         </p>
 
         <div className="mt-6 flex flex-col lg:flex-row items-start gap-6">
-          {/* ---------- Левая колонка ---------- */}
           <div className="flex flex-col gap-4 w-full lg:flex-1 min-w-0">
             {/* Баннер доставки */}
             <div className="flex items-center gap-3 rounded-2xl bg-green-100 px-4 py-3">
@@ -113,7 +111,6 @@ const Cart = () => {
               )}
             </div>
 
-            {/* Товары */}
             {items.map((item) => (
               <div
                 key={item.id}
@@ -150,7 +147,6 @@ const Cart = () => {
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-3 items-center justify-between border-t border-gray-100 pt-3">
-                  {/* Счётчик */}
                   <div className="flex items-center gap-3 rounded-full border border-gray-200 px-2 py-1">
                     <button
                       onClick={() => decrease(item.id)}
@@ -171,7 +167,6 @@ const Cart = () => {
                     </button>
                   </div>
 
-                  {/* Сумма по товару */}
                   <div className="text-right">
                     <p className="text-[11px] text-gray-500">
                       Сумма за {item.qty} шт.
@@ -203,7 +198,6 @@ const Cart = () => {
             </div>
           </div>
 
-          {/* ---------- Правая колонка: Ваш заказ ---------- */}
           <div className="w-full lg:w-[340px] lg:shrink-0 lg:sticky lg:top-4">
             <div className="rounded-3xl bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
               <h2 className="text-xl font-extrabold text-green-950">
@@ -242,7 +236,6 @@ const Cart = () => {
                 </span>
               </div>
 
-              {/* Промокод */}
               <div className="mt-5">
                 <label className="text-xs font-semibold text-gray-700">
                   Промокод
