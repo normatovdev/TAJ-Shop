@@ -7,17 +7,27 @@
   Цвета взяты из логотипа: ярко-зелёный «Taj» и чёрный «Shop».
   Зелёные кнопки всегда с чёрным текстом, как в самом логотипе.
   Красный «анор» (гранат) — только для скидок.
+
+  Тёмная тема: класс .dark на <html> подменяет значения переменных ниже.
+  paper — фон страницы, surface — карточки, ink — основной текст и тёмные
+  кнопки, on-ink — текст на них, well — подложка под фото товаров
+  (светлая и в тёмной теме: фото сделаны на белом фоне).
 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Onest Variable", system-ui, sans-serif;
   --font-display: "Unbounded Variable", "Onest Variable", sans-serif;
 
   --color-paper: #f2f4f1;
   --color-paper-deep: #e7ebe6;
+  --color-surface: #ffffff;
+  --color-well: #f2f4f1;
   --color-line: #dfe4de;
   --color-ink: #000000;
   --color-ink-soft: #46504a;
   --color-ink-mute: #7a837d;
+  --color-on-ink: #ffffff;
   --color-taj: #14d24a;
   --color-taj-hover: #0fbd40;
   --color-taj-deep: #08792c;
@@ -47,9 +57,43 @@
   }
 }
 
+.dark {
+  color-scheme: dark;
+  --color-paper: #0f1110;
+  --color-paper-deep: #22262a;
+  --color-surface: #181b1a;
+  --color-well: #e3e7e2;
+  --color-line: #2b302d;
+  --color-ink: #f2f5f3;
+  --color-ink-soft: #bac2bd;
+  --color-ink-mute: #8b948e;
+  --color-on-ink: #000000;
+  --color-taj-deep: #4be07c;
+  --color-anor: #ff4b61;
+}
+
+/* Админка всегда светлая: её разметка рассчитана на белый фон */
+.light-scope {
+  color-scheme: light;
+  --color-paper: #f2f4f1;
+  --color-paper-deep: #e7ebe6;
+  --color-surface: #ffffff;
+  --color-well: #f2f4f1;
+  --color-line: #dfe4de;
+  --color-ink: #000000;
+  --color-ink-soft: #46504a;
+  --color-ink-mute: #7a837d;
+  --color-on-ink: #ffffff;
+  --color-taj-deep: #08792c;
+  --color-anor: #e0243c;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    color-scheme: light;
   }
   body {
     background: var(--color-paper);
@@ -66,6 +110,29 @@
   ::selection {
     background: var(--color-taj);
     color: #000;
+  }
+
+  /*
+    Автозаполнение Chrome/Edge красит поле в голубой и делает текст бледным.
+    Фон перекрываем внутренней тенью цвета поля, текст возвращаем чёрным.
+    Цвет фона берётся из --field-bg: у тёмных полей его можно переопределить.
+  */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--field-fg, var(--color-ink));
+    caret-color: var(--field-fg, var(--color-ink));
+    -webkit-box-shadow: 0 0 0 1000px var(--field-bg, var(--color-paper)) inset;
+    box-shadow: 0 0 0 1000px var(--field-bg, var(--color-paper)) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+  /* Тень выше съедает рамку фокуса (в Tailwind это тоже тень), возвращаем её */
+  input:-webkit-autofill:focus-visible,
+  textarea:-webkit-autofill:focus-visible {
+    -webkit-box-shadow: 0 0 0 1000px var(--field-bg, var(--color-paper)) inset, 0 0 0 2px var(--field-fg, var(--color-ink));
+    box-shadow: 0 0 0 1000px var(--field-bg, var(--color-paper)) inset, 0 0 0 2px var(--field-fg, var(--color-ink));
   }
 }
 
@@ -98,6 +165,42 @@
   40% { transform: scale(1.18); }
   100% { transform: scale(1); }
 }
+
+/* Объёмный наклон товара, значения задаёт components/Tilt.jsx */
+.tilt {
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: var(--go, 0);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.75), transparent 55%);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+/* Тень под товаром уходит в сторону, противоположную наклону */
+.tilt-shadow {
+  translate: calc(var(--tx, 0) * -16px) 0;
+}
+.tilt-drop {
+  filter: drop-shadow(calc(var(--tx, 0) * -22px) calc(26px + var(--ty, 0) * -10px) 26px rgb(0 0 0 / 0.22));
+}
+
+/* Товар парит над подиумом. translate, а не transform: не мешает наклону */
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+@keyframes float-shadow {
+  0%, 100% { scale: 1; opacity: 1; }
+  50% { scale: 0.9; opacity: 0.75; }
+}
+.animate-float { animation: float 5.5s ease-in-out infinite; }
+.animate-float-shadow { animation: float-shadow 5.5s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   /* data-timer — полоска прогресса слайдера, она служит таймером, её не трогаем */

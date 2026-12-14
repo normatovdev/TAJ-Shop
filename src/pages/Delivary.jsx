@@ -1,18 +1,21 @@
-import { FREE_DELIVERY_FROM, DELIVERY_PRICE, money } from "../data/Shop.js";
+import { FREE_DELIVERY_FROM, DELIVERY_PRICE } from "../data/Shop.js";
 import { PageHeader } from "../components/PageHeader.jsx";
-
-const rows = [
-  { title: "Доставка по Душанбе", value: "Бесплатно", note: `При заказе от ${money(FREE_DELIVERY_FROM)}` },
-  { title: "Если заказ меньше", value: money(DELIVERY_PRICE), note: `Для заказов дешевле ${money(FREE_DELIVERY_FROM)}` },
-  { title: "Гарантия", value: "12 месяцев", note: "На всю технику из каталога" },
-  { title: "Возврат", value: "14 дней", note: "Если товар не подошёл" },
-];
+import { useI18n } from "../i18n/I18nContext.jsx";
 
 const Delivary = () => {
+  const { t, money } = useI18n();
+  const free = money(FREE_DELIVERY_FROM);
+  const rows = [
+    { title: t("delivery.city"), value: t("delivery.free"), note: t("delivery.cityNote", { sum: free }) },
+    { title: t("delivery.small"), value: money(DELIVERY_PRICE), note: t("delivery.smallNote", { sum: free }) },
+    { title: t("delivery.warranty"), value: t("delivery.warrantyValue"), note: t("promise.warranty.text") },
+    { title: t("delivery.return"), value: t("delivery.returnValue"), note: t("promise.return.text") },
+  ];
+
   return (
     <div className="wrap">
-      <PageHeader title="Доставка и гарантия">Сколько стоит доставка, сколько действует гарантия и как вернуть товар.</PageHeader>
-      <div className="overflow-hidden rounded-[22px] bg-white">
+      <PageHeader title={t("delivery.title")}>{t("delivery.lead")}</PageHeader>
+      <div className="overflow-hidden rounded-[22px] bg-surface">
         {rows.map((r, i) => (
           <div
             key={r.title}

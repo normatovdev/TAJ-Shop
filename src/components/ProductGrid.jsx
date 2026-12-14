@@ -12,7 +12,7 @@ const ProductGrid = ({ products, loading, empty }) => {
   }
 
   if (products.length === 0) {
-    return <div className="rounded-[22px] bg-white px-6 py-14 text-center">{empty}</div>;
+    return <div className="rounded-[22px] bg-surface px-6 py-14 text-center">{empty}</div>;
   }
 
   return (

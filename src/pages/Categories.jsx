@@ -4,11 +4,12 @@ import { useProducts } from '../data/useProducts.js'
 import CatalogCard, { CatalogRow } from '../components/catalogCard.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import { PageHeader, SectionHead } from '../components/PageHeader.jsx'
-import { goods } from '../lib/plural.js'
+import { useI18n } from '../i18n/I18nContext.jsx'
 
 const Categories = () => {
   const { categories } = useCategories()
   const { products, loading } = useProducts()
+  const { t, tp } = useI18n()
   const [searchParams] = useSearchParams()
   const c = Number(searchParams.get("c")) || 0
   const list = c ? products.filter((p) => p.category === c) : products
@@ -16,7 +17,7 @@ const Categories = () => {
 
   return (
     <div className="wrap">
-      <PageHeader title="Каталог">Выберите категорию, чтобы увидеть только нужные товары.</PageHeader>
+      <PageHeader title={t("catalog.title")}>{t("catalog.lead")}</PageHeader>
       <CatalogRow>
         {categories.map((item) => (
           <CatalogCard
@@ -29,12 +30,8 @@ const Categories = () => {
       </CatalogRow>
 
       <section className="mt-12">
-        <SectionHead title={current ? current.title : "Все товары"} note={loading ? null : goods(list.length)} />
-        <ProductGrid
-          products={list}
-          loading={loading}
-          empty={<p className="text-ink-mute">В этой категории пока нет товаров. Загляните в другие разделы.</p>}
-        />
+        <SectionHead title={current ? current.title : t("catalog.all")} note={loading ? null : tp("goods", list.length)} />
+        <ProductGrid products={list} loading={loading} empty={<p className="text-ink-mute">{t("catalog.empty")}</p>} />
       </section>
     </div>
   )

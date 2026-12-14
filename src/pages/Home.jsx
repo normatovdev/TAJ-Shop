@@ -1,23 +1,18 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useProducts } from '../data/useProducts.js'
 import HeroSwiperg from '../components/HeroSwiperg.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import CatalogCard, { CatalogRow } from '../components/catalogCard.jsx'
-import { SectionHead } from '../components/PageHeader.jsx'
+import { SectionHead, MoreLink } from '../components/PageHeader.jsx'
 import { useCategories } from '../data/useCategories.js'
-import { goods } from '../lib/plural.js'
+import { useI18n } from '../i18n/I18nContext.jsx'
 
 const normalize = (s) => (s || "").toLowerCase().replace(/ё/g, "е").trim()
-
-const MoreLink = ({ to, children }) => (
-  <Link to={to} className="rounded-full bg-white px-4 py-2 text-[15px] font-semibold transition-colors hover:bg-black hover:text-white">
-    {children}
-  </Link>
-)
 
 const Home = () => {
   const { categories } = useCategories()
   const { products, loading } = useProducts()
+  const { t, tp } = useI18n()
   const [searchParams] = useSearchParams()
   const q = searchParams.get("q") || ""
 
@@ -30,17 +25,17 @@ const Home = () => {
     return (
       <div className="wrap pt-10">
         <SectionHead
-          title={`Поиск: «${q}»`}
-          note={loading ? "Ищем…" : `Нашлось ${goods(found.length)}`}
-          action={<MoreLink to="/">Сбросить поиск</MoreLink>}
+          title={t("search.title", { q })}
+          note={loading ? t("search.searching") : t("search.found", { goods: tp("goods", found.length) })}
+          action={<MoreLink to="/">{t("search.reset")}</MoreLink>}
         />
         <ProductGrid
           products={found}
           loading={loading}
           empty={
             <>
-              <p className="font-display text-xl font-bold">Ничего не нашлось</p>
-              <p className="mt-2 text-ink-mute">Проверьте написание или поищите по бренду, например «Xiaomi» или «Apple».</p>
+              <p className="font-display text-xl font-bold">{t("search.nothing")}</p>
+              <p className="mt-2 text-ink-mute">{t("search.nothingHint")}</p>
             </>
           }
         />
@@ -58,7 +53,7 @@ const Home = () => {
       <HeroSwiperg />
 
       <section className="mt-14">
-        <SectionHead title="Категории" action={<MoreLink to="/categories">Весь каталог</MoreLink>} />
+        <SectionHead title={t("home.categories")} action={<MoreLink to="/categories">{t("home.allCatalog")}</MoreLink>} />
         <CatalogRow>
           {categories.map((item) => (
             <CatalogCard key={item.id} item={item} count={products.filter((p) => p.category === item.id).length} />
@@ -68,14 +63,14 @@ const Home = () => {
 
       {sale.length > 0 && (
         <section className="mt-14">
-          <SectionHead title="Самые большие скидки" action={<MoreLink to="/actions">Все акции</MoreLink>} />
+          <SectionHead title={t("home.deals")} action={<MoreLink to="/actions">{t("home.allDeals")}</MoreLink>} />
           <ProductGrid products={sale} />
         </section>
       )}
 
       <section className="mt-14">
-        <SectionHead title="Все товары" note={loading ? null : goods(products.length)} />
-        <ProductGrid products={products} loading={loading} empty={<p className="text-ink-mute">Товары скоро появятся.</p>} />
+        <SectionHead title={t("home.allProducts")} note={loading ? null : tp("goods", products.length)} />
+        <ProductGrid products={products} loading={loading} empty={<p className="text-ink-mute">{t("home.empty")}</p>} />
       </section>
     </div>
   )

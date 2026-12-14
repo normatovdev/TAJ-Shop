@@ -11,9 +11,15 @@ import Cart from './pages/Cart.jsx'
 import Admin from './pages/Admin.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
+import Product from './pages/Product.jsx'
+import Checkout from './pages/Checkout.jsx'
+import OrderDone from './pages/OrderDone.jsx'
+import MyOrders from './pages/MyOrders.jsx'
 import { createRoot } from 'react-dom/client'
 import { FavoritesProvider } from './context/FavoritesContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
+import { ThemeProvider } from './theme/ThemeContext.jsx'
+import { I18nProvider } from './i18n/I18nContext.jsx'
 import './index.css'
 
 const router = createBrowserRouter([
@@ -49,6 +55,10 @@ const router = createBrowserRouter([
         path: "cart",
         element: <Cart />,
       },
+      { path: "product/:id", element: <Product /> },
+      { path: "checkout", element: <Checkout /> },
+      { path: "order/:id", element: <OrderDone /> },
+      { path: "orders", element: <MyOrders /> },
       {
         path: "login",
         element: <Login/>
@@ -67,11 +77,15 @@ const router = createBrowserRouter([
 ])
 
 createRoot(document.getElementById('root')).render(
-    <AuthProvider>
-      <FavoritesProvider>
-        <CartProvider>
-          <RouterProvider router={router} />
-        </CartProvider>
-      </FavoritesProvider>
-    </AuthProvider>
+  <ThemeProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <FavoritesProvider>
+          <CartProvider>
+            <RouterProvider router={router} />
+          </CartProvider>
+        </FavoritesProvider>
+      </AuthProvider>
+    </I18nProvider>
+  </ThemeProvider>
 )

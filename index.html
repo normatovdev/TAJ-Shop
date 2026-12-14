@@ -7,6 +7,18 @@
     <link href="https://cdn.boxicons.com/3.0.8/fonts/filled/boxicons-filled.min.css" rel="stylesheet">
     <link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2f4f1" />
+    <script>
+      // Тема и язык до загрузки React, чтобы страница не мигала белым
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+        var l = localStorage.getItem("lang");
+        if (l === "tg" || l === "en" || l === "ru") document.documentElement.lang = l;
+      } catch (e) {}
+    </script>
     <title>TAJShop.tj</title>
   </head>
   <body>

@@ -4,19 +4,22 @@ import logowhite from '../assets/TajShop_tight_white.png'
 import { useFavorites } from '../context/FavoritesContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { ADDRESS, PHONE, EMAIL, FREE_DELIVERY_FROM, money } from '../data/Shop.js'
+import { useTheme } from '../theme/ThemeContext.jsx'
+import { useI18n, rich } from '../i18n/I18nContext.jsx'
+import { LANGS } from '../i18n/dict.js'
+import { PHONE, EMAIL, FREE_DELIVERY_FROM } from '../data/Shop.js'
 import { NavLink, Outlet, useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom'
 import {
     Cart, Heart, User, Search, Menu, X, Phone, Envelope, LocationPin,
-    Telegram, Instagram, Youtube, Tiktok, Truck, Shield, Undo,
+    Telegram, Instagram, Youtube, Tiktok, Truck, Shield, Undo, Moon, Sun,
 } from '@boxicons/react'
 
 const navItems = [
-    { to: "/", label: "Главная", end: true },
-    { to: "/categories", label: "Категории" },
-    { to: "/actions", label: "Акции" },
-    { to: "/delivary", label: "Доставка" },
-    { to: "/contact", label: "Контакты" },
+    { to: "/", key: "nav.home", end: true },
+    { to: "/categories", key: "nav.categories" },
+    { to: "/actions", key: "nav.actions" },
+    { to: "/delivary", key: "nav.delivery" },
+    { to: "/contact", key: "nav.contact" },
 ]
 
 const socials = [
@@ -26,33 +29,31 @@ const socials = [
     { label: "TikTok", Icon: Tiktok },
 ]
 
-const promises = [
-    { Icon: Truck, title: "Бесплатная доставка", text: `По Душанбе при заказе от ${money(FREE_DELIVERY_FROM)}` },
-    { Icon: Shield, title: "Гарантия 12 месяцев", text: "На всю технику из каталога" },
-    { Icon: Undo, title: "Возврат 14 дней", text: "Если товар не подошёл" },
-]
-
-const IconLink = ({ to, label, Icon, count }) => (
-    <Link
-        to={to}
-        aria-label={count ? `${label}: ${count}` : label}
-        className="relative flex h-11 items-center gap-2 rounded-full px-3 transition-colors hover:bg-paper"
-    >
-        <Icon width={24} height={24} fill="currentColor" />
-        <span className="hidden text-[15px] font-medium xl:inline">{label}</span>
-        {count > 0 && (
-            <span
-                key={count}
-                className="absolute right-0 top-0.5 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-taj px-1.5 text-[11px] font-bold text-black xl:static"
-            >
-                {count}
-            </span>
-        )}
-    </Link>
-)
+const IconLink = ({ to, label, Icon, count }) => {
+    const { t } = useI18n()
+    return (
+        <Link
+            to={to}
+            aria-label={count ? t("header.count", { label, n: count }) : label}
+            className="relative flex h-11 items-center gap-2 rounded-full px-3 transition-colors hover:bg-paper"
+        >
+            <Icon width={24} height={24} fill="currentColor" />
+            <span className="hidden text-[15px] font-medium xl:inline">{label}</span>
+            {count > 0 && (
+                <span
+                    key={count}
+                    className="absolute right-0 top-0.5 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-taj px-1.5 text-[11px] font-bold text-black xl:static"
+                >
+                    {count}
+                </span>
+            )}
+        </Link>
+    )
+}
 
 const SearchForm = () => {
     const navigate = useNavigate()
+    const { t } = useI18n()
     const [params] = useSearchParams()
     const [query, setQuery] = useState(params.get("q") || "")
 
@@ -64,21 +65,55 @@ const SearchForm = () => {
                 const q = query.trim()
                 navigate(q ? `/?q=${encodeURIComponent(q)}` : "/")
             }}
-            className="flex h-12 flex-1 items-center gap-2 rounded-full bg-paper pl-4 pr-1 transition-shadow focus-within:ring-2 focus-within:ring-black"
+            className="flex h-12 flex-1 items-center gap-2 rounded-full bg-paper pl-4 pr-1 transition-shadow focus-within:ring-2 focus-within:ring-ink"
         >
             <Search width={22} height={22} fill="currentColor" className="shrink-0 text-ink-mute" />
             <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="iPhone, наушники, PlayStation…"
-                aria-label="Поиск по каталогу"
+                placeholder={t("search.placeholder")}
+                aria-label={t("search.label")}
                 className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-ink-mute"
             />
-            <button type="submit" className="h-10 shrink-0 rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-ink-soft">
-                Найти
+            <button type="submit" className="h-10 shrink-0 rounded-full bg-ink px-5 text-sm font-semibold text-on-ink transition-colors hover:bg-ink-soft">
+                {t("search.submit")}
             </button>
         </form>
+    )
+}
+
+// Переключатель языка и темы в верхней чёрной полосе
+const Preferences = () => {
+    const { lang, setLang, t } = useI18n()
+    const { theme, toggleTheme } = useTheme()
+    return (
+        <div className="flex shrink-0 items-center gap-1">
+            <div role="group" aria-label={t("lang.label")} className="flex rounded-full bg-white/10 p-0.5">
+                {LANGS.map((l) => (
+                    <button
+                        key={l.code}
+                        lang={l.code}
+                        title={l.name}
+                        onClick={() => setLang(l.code)}
+                        aria-pressed={lang === l.code}
+                        className={`h-6 rounded-full px-2.5 text-[12px] font-semibold transition-colors ${
+                            lang === l.code ? "bg-white text-black" : "text-white/70 hover:text-white"
+                        }`}
+                    >
+                        {l.short}
+                    </button>
+                ))}
+            </div>
+            <button
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+                title={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+                {theme === "dark" ? <Sun width={18} height={18} fill="currentColor" /> : <Moon width={18} height={18} fill="currentColor" />}
+            </button>
+        </div>
     )
 }
 
@@ -88,6 +123,7 @@ const Layout = () => {
     const { favorites } = useFavorites()
     const { cart } = useCart()
     const { user, isAdmin, logout } = useAuth()
+    const { t, money } = useI18n()
     const cartCount = cart.reduce((sum, item) => sum + item.qty, 0)
 
     if (pathname === "/login" || pathname === "/register") {
@@ -96,34 +132,44 @@ const Layout = () => {
 
     if (pathname.startsWith("/admin")) {
         return (
-            <main className="py-[30px]">
+            <main className="light-scope min-h-screen py-[30px]">
                 <Outlet />
             </main>
         )
     }
 
+    const promises = [
+        { Icon: Truck, title: t("promise.delivery.title"), text: t("promise.delivery.text", { sum: money(FREE_DELIVERY_FROM) }) },
+        { Icon: Shield, title: t("promise.warranty.title"), text: t("promise.warranty.text") },
+        { Icon: Undo, title: t("promise.return.title"), text: t("promise.return.text") },
+    ]
+
     const navClass = ({ isActive }) =>
         `rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
-            isActive ? "bg-black text-white" : "text-ink-soft hover:bg-paper hover:text-black"
+            isActive ? "bg-ink text-on-ink" : "text-ink-soft hover:bg-paper hover:text-ink"
         }`
 
     return (
         <div className="flex min-h-screen flex-col">
             <div className="bg-black text-[13px] text-white/80">
-                <div className="wrap flex h-9 items-center justify-between gap-4">
-                    <span className="truncate">
-                        Бесплатная доставка по Душанбе от <b className="font-semibold text-taj">{money(FREE_DELIVERY_FROM)}</b>
+                <div className="wrap flex h-10 items-center justify-between gap-3">
+                    <span className="min-w-0 truncate">
+                        {rich(t("top.free"), { sum: <b className="font-semibold text-taj">{money(FREE_DELIVERY_FROM)}</b> })}
                     </span>
-                    <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="hidden shrink-0 font-medium text-white hover:text-taj sm:block">
-                        {PHONE}
-                    </a>
+                    <div className="flex shrink-0 items-center gap-4">
+                        <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="hidden font-medium text-white hover:text-taj lg:block">
+                            {PHONE}
+                        </a>
+                        <Preferences />
+                    </div>
                 </div>
             </div>
 
-            <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
+            <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
                 <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
-                    <Link to="/" aria-label="TajShop — на главную" className="shrink-0">
-                        <img src={logo} alt="TajShop" className="w-[124px] md:w-[150px]" />
+                    <Link to="/" aria-label={t("header.toHome")} className="shrink-0">
+                        <img src={logo} alt="TajShop" className="w-[124px] dark:hidden md:w-[150px]" />
+                        <img src={logowhite} alt="TajShop" className="hidden w-[124px] dark:block md:w-[150px]" />
                     </Link>
 
                     <div className="order-last flex basis-full md:order-none md:basis-auto md:flex-1">
@@ -131,30 +177,33 @@ const Layout = () => {
                     </div>
 
                     <div className="ml-auto flex items-center md:ml-0">
-                        <IconLink to="/favorites" label="Избранное" Icon={Heart} count={favorites.length} />
-                        <IconLink to="/cart" label="Корзина" Icon={Cart} count={cartCount} />
+                        <IconLink to="/favorites" label={t("header.favorites")} Icon={Heart} count={favorites.length} />
+                        <IconLink to="/cart" label={t("header.cart")} Icon={Cart} count={cartCount} />
                         {user ? (
                             <div className="flex items-center">
                                 {isAdmin && (
                                     <Link to="/admin" className="hidden rounded-full px-3 py-2 text-[15px] font-semibold text-taj-deep hover:bg-paper sm:block">
-                                        Админка
+                                        {t("header.admin")}
                                     </Link>
                                 )}
-                                <span className="hidden max-w-[140px] truncate px-2 text-[15px] font-medium lg:block">
-                                    {user.user_metadata?.name || user.email}
-                                </span>
-                                <button onClick={logout} className="h-11 rounded-full px-3 text-sm text-ink-mute hover:bg-paper hover:text-black">
-                                    Выйти
+                                <Link to="/orders" aria-label={t("header.myOrders")} title={t("header.myOrders")} className="flex h-11 items-center gap-2 rounded-full px-3 hover:bg-paper">
+                                    <User width={24} height={24} fill="currentColor" />
+                                    <span className="hidden max-w-[140px] truncate text-[15px] font-medium lg:block">
+                                        {user.user_metadata?.name || user.email}
+                                    </span>
+                                </Link>
+                                <button onClick={logout} className="h-11 rounded-full px-3 text-sm text-ink-mute hover:bg-paper hover:text-ink">
+                                    {t("header.logout")}
                                 </button>
                             </div>
                         ) : (
-                            <IconLink to="/login" label="Войти" Icon={User} />
+                            <IconLink to="/login" label={t("header.login")} Icon={User} />
                         )}
                         <button
                             className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-paper md:hidden"
                             onClick={() => setMenuOpen(!menuOpen)}
                             aria-expanded={menuOpen}
-                            aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+                            aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")}
                         >
                             {menuOpen ? <X width={26} height={26} fill="currentColor" /> : <Menu width={26} height={26} fill="currentColor" />}
                         </button>
@@ -164,7 +213,7 @@ const Layout = () => {
                 <nav className={`wrap ${menuOpen ? "flex" : "hidden"} flex-col gap-1 pb-3 md:flex md:flex-row md:pb-2.5`}>
                     {navItems.map((item) => (
                         <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenuOpen(false)} className={navClass}>
-                            {item.label}
+                            {t(item.key)}
                         </NavLink>
                     ))}
                 </nav>
@@ -174,10 +223,10 @@ const Layout = () => {
                 <Outlet />
             </main>
 
-            <section aria-label="Наши условия" className="wrap mt-20">
+            <section aria-label={t("promise.label")} className="wrap mt-20">
                 <div className="grid gap-px overflow-hidden rounded-[22px] bg-line md:grid-cols-3">
                     {promises.map(({ Icon, title, text }) => (
-                        <div key={title} className="flex items-start gap-4 bg-white p-6">
+                        <div key={title} className="flex items-start gap-4 bg-surface p-6">
                             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-taj text-black">
                                 <Icon width={24} height={24} fill="currentColor" />
                             </span>
@@ -194,24 +243,22 @@ const Layout = () => {
                 <div className="wrap grid gap-10 pb-10 pt-14 md:grid-cols-[1.4fr_1fr_1.2fr_1.4fr]">
                     <div>
                         <img src={logowhite} alt="TajShop" className="w-[170px]" />
-                        <p className="mt-5 max-w-[300px] text-sm leading-relaxed text-white/60">
-                            Смартфоны, ноутбуки, приставки и аксессуары с доставкой по Душанбе.
-                        </p>
+                        <p className="mt-5 max-w-[300px] text-sm leading-relaxed text-white/60">{t("footer.about")}</p>
                     </div>
 
-                    <nav aria-label="Разделы" className="flex flex-col gap-2 text-sm">
-                        <p className="mb-1 font-semibold">Разделы</p>
+                    <nav aria-label={t("footer.sections")} className="flex flex-col gap-2 text-sm">
+                        <p className="mb-1 font-semibold">{t("footer.sections")}</p>
                         {navItems.map((item) => (
                             <Link key={item.to} to={item.to} className="w-fit text-white/60 hover:text-taj">
-                                {item.label}
+                                {t(item.key)}
                             </Link>
                         ))}
                     </nav>
 
                     <div className="flex flex-col gap-3 text-sm">
-                        <p className="font-semibold">Контакты</p>
+                        <p className="font-semibold">{t("footer.contacts")}</p>
                         <span className="flex items-start gap-2 text-white/60">
-                            <LocationPin width={18} height={18} fill="currentColor" className="mt-px shrink-0" /> {ADDRESS}
+                            <LocationPin width={18} height={18} fill="currentColor" className="mt-px shrink-0" /> {t("shop.address")}
                         </span>
                         <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
                             <Phone width={18} height={18} fill="currentColor" /> {PHONE}
@@ -222,16 +269,16 @@ const Layout = () => {
                     </div>
 
                     <div>
-                        <p className="text-sm font-semibold">Новинки и скидки на почту</p>
+                        <p className="text-sm font-semibold">{t("footer.newsletter")}</p>
                         <form onSubmit={(e) => e.preventDefault()} className="mt-3 flex h-12 items-center rounded-full bg-white/10 pl-4 pr-1 focus-within:ring-2 focus-within:ring-taj">
                             <input
                                 type="email"
-                                placeholder="Ваш email"
-                                aria-label="Ваш email"
-                                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                                placeholder={t("footer.email")}
+                                aria-label={t("footer.email")}
+                                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none [--field-bg:#1a1a1a] [--field-fg:#fff] placeholder:text-white/40"
                             />
                             <button className="h-10 rounded-full bg-taj px-5 text-sm font-semibold text-black hover:bg-taj-hover">
-                                Подписаться
+                                {t("footer.subscribe")}
                             </button>
                         </form>
                         <div className="mt-5 flex gap-2">
@@ -247,8 +294,8 @@ const Layout = () => {
                     <div className="wrap flex flex-wrap justify-between gap-2 py-4 text-xs text-white/40">
                         <span>© 2026 TajShop</span>
                         <div className="flex gap-6">
-                            <a href="#" className="hover:text-white">Политика конфиденциальности</a>
-                            <a href="#" className="hover:text-white">Условия использования</a>
+                            <a href="#" className="hover:text-white">{t("footer.privacy")}</a>
+                            <a href="#" className="hover:text-white">{t("footer.terms")}</a>
                         </div>
                     </div>
                 </div>

@@ -1,17 +1,19 @@
 import { Phone, Envelope, LocationPin } from "@boxicons/react";
-import { ADDRESS, PHONE, EMAIL } from "../data/Shop.js";
+import { PHONE, EMAIL } from "../data/Shop.js";
 import { PageHeader } from "../components/PageHeader.jsx";
-
-const items = [
-  { Icon: Phone, title: "Позвонить", text: PHONE, href: `tel:${PHONE.replace(/\s/g, "")}`, big: true },
-  { Icon: Envelope, title: "Написать на почту", text: EMAIL, href: `mailto:${EMAIL}` },
-  { Icon: LocationPin, title: "Приехать в магазин", text: ADDRESS },
-];
+import { useI18n } from "../i18n/I18nContext.jsx";
 
 const Contact = () => {
+  const { t } = useI18n();
+  const items = [
+    { Icon: Phone, title: t("contact.call"), text: PHONE, href: `tel:${PHONE.replace(/\s/g, "")}`, big: true },
+    { Icon: Envelope, title: t("contact.mail"), text: EMAIL, href: `mailto:${EMAIL}` },
+    { Icon: LocationPin, title: t("contact.visit"), text: t("shop.address") },
+  ];
+
   return (
     <div className="wrap">
-      <PageHeader title="Контакты">Ответим на вопросы о товарах, доставке и гарантии.</PageHeader>
+      <PageHeader title={t("contact.title")}>{t("contact.lead")}</PageHeader>
       <div className="grid gap-3 md:grid-cols-3">
         {items.map(({ Icon, title, text, href, big }) => {
           const body = (
@@ -19,11 +21,11 @@ const Contact = () => {
               <span className={`flex h-12 w-12 items-center justify-center rounded-full ${big ? "bg-taj text-black" : "bg-paper"}`}>
                 <Icon width={24} height={24} fill="currentColor" />
               </span>
-              <p className={`mt-8 text-sm ${big ? "text-white/60" : "text-ink-mute"}`}>{title}</p>
-              <p className={`mt-1 break-words font-display text-[20px] font-semibold tracking-[-0.02em] ${big ? "text-white" : ""}`}>{text}</p>
+              <p className={`mt-8 text-sm ${big ? "opacity-60" : "text-ink-mute"}`}>{title}</p>
+              <p className="mt-1 break-words font-display text-[20px] font-semibold tracking-[-0.02em]">{text}</p>
             </>
           );
-          const cls = `rounded-[22px] p-6 transition-colors ${big ? "bg-black hover:bg-ink-soft" : "bg-white"} ${href && !big ? "hover:bg-paper-deep" : ""}`;
+          const cls = `rounded-[22px] p-6 transition-colors ${big ? "bg-ink text-on-ink hover:bg-ink-soft" : "bg-surface"} ${href && !big ? "hover:bg-paper-deep" : ""}`;
           return href ? (
             <a key={title} href={href} className={cls}>{body}</a>
           ) : (

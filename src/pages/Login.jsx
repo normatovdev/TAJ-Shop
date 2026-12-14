@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { useI18n } from '../i18n/I18nContext.jsx'
 import AuthLayout, { AuthInput, MailIcon, LockIcon, Spinner } from '../components/AuthLayout.jsx'
 
 const Login = () => {
   const navigate = useNavigate()
+  const { t } = useI18n()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -17,7 +19,7 @@ const Login = () => {
     setError("")
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
-      setError("Неверная почта или пароль")
+      setError(t("login.error"))
       setLoading(false)
       return
     }
@@ -30,19 +32,19 @@ const Login = () => {
   }
 
   return (
-    <AuthLayout title="Вход" subtitle="Войдите в свой аккаунт, чтобы продолжить">
+    <AuthLayout title={t("login.title")} subtitle={t("login.subtitle")}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <AuthInput icon={<MailIcon />} type="email" placeholder="Почта" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        <AuthInput icon={<LockIcon />} type="password" placeholder="Пароль" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        <AuthInput icon={<MailIcon />} type="email" placeholder={t("auth.email")} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        <AuthInput icon={<LockIcon />} type="password" placeholder={t("auth.password")} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         {error && <p className="text-sm text-anor">{error}</p>}
         <button disabled={loading} className="flex items-center justify-center gap-2 h-13 rounded-full bg-taj py-3.5 font-semibold text-black transition hover:bg-taj-hover disabled:cursor-not-allowed disabled:opacity-60">
           {loading && <Spinner />}
-          {loading ? "Входим..." : "Войти"}
+          {loading ? t("login.sending") : t("login.submit")}
         </button>
       </form>
       <p className="text-center text-sm text-ink-mute">
-        Нет аккаунта?{" "}
-        <Link to="/register" className="font-semibold text-black underline decoration-taj decoration-2 underline-offset-4">Зарегистрироваться</Link>
+        {t("login.noAccount")}{" "}
+        <Link to="/register" className="font-semibold text-ink underline decoration-taj decoration-2 underline-offset-4">{t("login.toRegister")}</Link>
       </p>
     </AuthLayout>
   )

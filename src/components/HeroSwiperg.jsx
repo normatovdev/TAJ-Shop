@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "@boxicons/react";
 import { useSlides } from "../data/useSlides.js";
 import { slideThemes } from "../data/slideThemes.js";
+import { useTheme } from "../theme/ThemeContext.jsx";
+import { useI18n } from "../i18n/I18nContext.jsx";
+import Tilt from "./Tilt.jsx";
 
 export default function HeroSwiperg() {
   const { slides } = useSlides();
@@ -10,6 +13,8 @@ export default function HeroSwiperg() {
   const [cycle, setCycle] = useState(0);
   const [paused, setPaused] = useState(false);
   const touch = useRef(null);
+  const { theme: uiTheme } = useTheme();
+  const { t, num, cur } = useI18n();
 
   if (slides.length === 0) {
     return <div className="mt-6 h-[520px] animate-pulse rounded-[36px] bg-paper-deep" aria-hidden />;
@@ -44,7 +49,10 @@ export default function HeroSwiperg() {
 
   const slide = slides[index];
   const theme = slideThemes[slide.theme] || slideThemes.green;
-  const dark = theme.dark;
+  const night = uiTheme === "dark";
+  const dark = theme.dark || night;
+  const panel = night ? theme.bgNight : theme.bg;
+  const stage = night ? theme.stageNight : theme.stage;
   const hasOld = slide.old_price > slide.price;
   const percent = hasOld ? Math.round((1 - slide.price / slide.old_price) * 100) : 0;
 
@@ -52,9 +60,10 @@ export default function HeroSwiperg() {
   const soft = dark ? "text-white/70" : "text-ink-soft";
 
   return (
-    <section aria-roledescription="карусель" aria-label="Предложения" className="mt-6">
+    <section aria-roledescription="карусель" aria-label={t("hero.label")} className="mt-6">
       <div
-        className={`relative touch-pan-y overflow-hidden rounded-[36px] transition-colors duration-700 ${theme.bg}`}
+        data-tilt-area
+        className={`relative touch-pan-y overflow-hidden rounded-[36px] transition-colors duration-700 ${panel}`}
         onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
         onFocus={() => setPaused(true)}
@@ -83,12 +92,12 @@ export default function HeroSwiperg() {
             {slide.price != null && (
               <div className="mt-7 flex flex-wrap items-end gap-x-4 gap-y-2">
                 <span className={`price text-[40px] font-semibold leading-none md:text-[60px] ${text}`}>
-                  {slide.price.toLocaleString("ru-RU")}
-                  <span className="ml-2 text-[0.45em] font-medium">с.</span>
+                  {num(slide.price)}
+                  <span className="ml-2 text-[0.45em] font-medium">{cur}</span>
                 </span>
                 {hasOld && (
                   <span className="flex items-center gap-2 pb-1">
-                    <s className={`text-base ${soft}`}>{slide.old_price.toLocaleString("ru-RU")} с.</s>
+                    <s className={`text-base ${soft}`}>{num(slide.old_price)} {cur}</s>
                     <span className="rounded-full bg-anor px-2.5 py-1 text-sm font-bold text-white">−{percent}%</span>
                   </span>
                 )}
@@ -110,7 +119,7 @@ export default function HeroSwiperg() {
                   dark ? "border-white/30 text-white hover:border-white" : "border-black/15 text-black hover:border-black"
                 }`}
               >
-                Все товары
+                {t("hero.allProducts")}
               </Link>
             </div>
           </div>
@@ -118,14 +127,18 @@ export default function HeroSwiperg() {
           {/* Подиум с товаром */}
           <div className="relative order-1 flex h-[300px] items-end justify-center md:order-2 md:h-auto md:pb-24">
             <div className={`absolute left-1/2 top-1/2 aspect-square w-[78%] max-w-[460px] -translate-x-1/2 -translate-y-[58%] rounded-full ${dark ? "bg-white/5" : "bg-white/45"}`} />
-            <div className={`absolute bottom-[14%] left-1/2 h-[64px] w-[70%] max-w-[420px] -translate-x-1/2 rounded-[50%] md:bottom-[18%] md:h-[90px] ${theme.stage}`} />
-            <img
-              key={`i${slide.id}`}
-              src={slide.image_url}
-              alt={slide.title}
-              draggable={false}
-              className="relative z-[1] mb-[11%] max-h-[250px] w-auto max-w-[80%] animate-rise object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.22)] md:mb-[9%] md:max-h-[400px]"
-            />
+            <div className="absolute bottom-[14%] left-1/2 h-[64px] w-[70%] max-w-[420px] -translate-x-1/2 md:bottom-[18%] md:h-[90px]">
+              <div className={`tilt-shadow animate-float-shadow h-full w-full rounded-[50%] ${stage}`} />
+            </div>
+            <Tilt gyro max={16} glareMask={slide.image_url} className="animate-float z-[1] mb-[7%] max-w-[80%] md:mb-[9%]">
+              <img
+                key={`i${slide.id}`}
+                src={slide.image_url}
+                alt={slide.title}
+                draggable={false}
+                className="tilt-drop block max-h-[250px] w-auto max-w-full animate-rise object-contain md:max-h-[400px]"
+              />
+            </Tilt>
           </div>
         </div>
 
@@ -136,7 +149,7 @@ export default function HeroSwiperg() {
               <button
                 key={s.id}
                 onClick={() => goTo(i)}
-                aria-label={`Показать: ${s.title}`}
+                aria-label={t("hero.show", { title: s.title })}
                 aria-current={i === index}
                 className={`relative h-14 w-14 overflow-hidden rounded-2xl p-1.5 transition md:h-16 md:w-16 ${
                   i === index
@@ -166,15 +179,15 @@ export default function HeroSwiperg() {
           <div className="hidden gap-2 sm:flex">
             <button
               onClick={prev}
-              aria-label="Предыдущий слайд"
+              aria-label={t("hero.prev")}
               className={`flex h-12 w-12 items-center justify-center rounded-full transition ${dark ? "bg-white/10 text-white hover:bg-white/20" : "bg-white text-black hover:bg-white/70"}`}
             >
               <ChevronLeft width={26} height={26} fill="currentColor" />
             </button>
             <button
               onClick={next}
-              aria-label="Следующий слайд"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-black text-white transition hover:bg-ink-soft"
+              aria-label={t("hero.next")}
+              className={`flex h-12 w-12 items-center justify-center rounded-full transition ${dark ? "bg-taj text-black hover:bg-taj-hover" : "bg-black text-white hover:bg-black/80"}`}
             >
               <ChevronRight width={26} height={26} fill="currentColor" />
             </button>

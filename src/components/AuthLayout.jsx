@@ -3,6 +3,7 @@ import Logo from '../assets/TajShop_tight_white.png'
 import Logo2 from '../assets/logo-phone.png'
 import { Eye, EyeSlash } from '@boxicons/react'
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n/I18nContext.jsx'
 
 
 export const UserIcon = () => (
@@ -33,9 +34,10 @@ export const Spinner = () => (
 export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, autoComplete }) => {
   const [show, setShow] = useState(false)
   const isPassword = type === "password"
+  const { t } = useI18n()
 
   return (
-    <div className="flex items-center gap-3 h-13 rounded-full bg-paper px-5 focus-within:ring-2 focus-within:ring-black">
+    <div className="flex items-center gap-3 h-13 rounded-full bg-paper px-5 focus-within:ring-2 focus-within:ring-ink">
       <span className="text-ink-mute">{icon}</span>
       <input
         type={isPassword && show ? "text" : type}
@@ -46,7 +48,7 @@ export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, a
         className="min-w-0 flex-1 bg-transparent outline-none"
       />
       {isPassword && (
-        <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Скрыть пароль" : "Показать пароль"} className="text-ink-mute hover:text-black">
+        <button type="button" onClick={() => setShow(!show)} aria-label={show ? t("auth.hidePassword") : t("auth.showPassword")} className="text-ink-mute hover:text-ink">
           {show ? <Eye /> : <EyeSlash/> }
         </button>
       )}
@@ -55,22 +57,23 @@ export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, a
 }
 
 const AuthLayout = ({ title, subtitle, children }) => {
+  const { t } = useI18n()
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper p-4">
-      <div className="flex w-full max-w-[960px] overflow-hidden rounded-[36px] bg-white">
+      <div className="flex w-full max-w-[960px] overflow-hidden rounded-[36px] bg-surface">
         <div className="relative hidden flex-1 flex-col justify-between overflow-hidden bg-black p-10 text-white md:flex">
-          <Link to="/" aria-label="TajShop — на главную"><img src={Logo} alt="TajShop" className="w-[150px]" /></Link>
+          <Link to="/" aria-label={t("header.toHome")}><img src={Logo} alt="TajShop" className="w-[150px]" /></Link>
           <div className="relative flex flex-1 items-end justify-center py-8">
             <div className="absolute left-1/2 top-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/5" />
             <div className="absolute bottom-[14%] left-1/2 h-[60px] w-[70%] -translate-x-1/2 rounded-[50%] bg-taj/25" />
             <img src={Logo2} alt="" className="relative mb-[10%] max-h-[260px] animate-rise object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]" />
           </div>
-          <p className="max-w-[300px] text-[15px] text-white/60">Избранное, корзина и история заказов сохраняются в вашем аккаунте.</p>
+          <p className="max-w-[300px] text-[15px] text-white/60">{t("auth.side")}</p>
         </div>
 
         <div className="flex flex-1 flex-col justify-center p-8 md:p-12">
-          <Link to="/" className="mb-8 w-fit rounded-full bg-paper px-4 py-2 text-sm font-semibold hover:bg-black hover:text-white">
-            На главную
+          <Link to="/" className="mb-8 w-fit rounded-full bg-paper px-4 py-2 text-sm font-semibold hover:bg-ink hover:text-on-ink">
+            {t("auth.home")}
           </Link>
           <h1 className="font-display text-[34px] font-bold tracking-[-0.035em]">{title}</h1>
           <p className="mt-2 text-ink-mute">{subtitle}</p>

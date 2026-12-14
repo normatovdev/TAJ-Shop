@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import AdminProducts from '../components/AdminProducts.jsx'
 import Logo from '../assets/Logo.png'
 import AdminSlides from '../components/AdminSlides.jsx'
+import AdminOrders from '../components/AdminOrders.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { uploadImage } from '../lib/uploadImage.js'
 
@@ -19,7 +20,7 @@ const Spinner = () => (
 const Admin = () => {
     const navigate = useNavigate()
     const { user, isAdmin, loading, logout: signOut } = useAuth()
-    const [tab, setTab] = useState("categories")
+    const [tab, setTab] = useState("orders")
     const [categories, setCategories] = useState([])
     const [title, setTitle] = useState("")
     const [message, setMessage] = useState("")
@@ -141,7 +142,8 @@ const Admin = () => {
                 </div>
             </div>
 
-            <div className="flex gap-3 mt-[20px]">
+            <div className="flex flex-wrap gap-3 mt-[20px]">
+                <button onClick={() => setTab("orders")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "orders" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Заказы</button>
                 <button onClick={() => setTab("categories")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "categories" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Категории</button>
                 <button onClick={() => setTab("products")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "products" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Товары</button>
                 <button onClick={() => setTab("slides")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "slides" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Слайдер</button>
@@ -217,6 +219,7 @@ const Admin = () => {
                 </>
             )}
 
+            {tab === "orders" && <AdminOrders />}
             {tab === "products" && <AdminProducts />}
             {tab === "slides" && <AdminSlides />}
         </div>
