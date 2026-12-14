@@ -66,7 +66,7 @@ security definer
 set search_path = public
 as $$
 declare
-  free_from    constant numeric := 50000;  -- FREE_DELIVERY_FROM
+  free_from    constant numeric := 500;    -- FREE_DELIVERY_FROM
   delivery_fee constant numeric := 500;    -- DELIVERY_PRICE
   promo_code   constant text    := 'GREEN10';
   promo_value  constant numeric := 10000;

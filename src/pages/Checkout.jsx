@@ -157,7 +157,7 @@ const Checkout = () => {
                     <span className="line-clamp-1 text-[15px] font-medium">{i.name}</span>
                     <span className="text-[13px] text-ink-mute">{t("pcs", { n: i.qty })}</span>
                   </span>
-                  <span className="shrink-0 text-[15px] font-semibold">{money(i.price * i.qty)}</span>
+                  <span className="shrink-0 text-[15px] font-semibold text-taj-deep">{money(i.price * i.qty)}</span>
                 </li>
               ))}
             </ul>
@@ -181,7 +181,7 @@ const Checkout = () => {
 
             <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-5">
               <span className="font-semibold">{t("checkout.toPay")}</span>
-              <span className="price text-[30px] font-semibold leading-none">{money(totals.total)}</span>
+              <span className="price text-[30px] font-semibold leading-none text-taj-deep">{money(totals.total)}</span>
             </div>
 
             {error && (

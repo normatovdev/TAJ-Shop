@@ -77,8 +77,8 @@ const ProductCards = ({ product }) => {
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div className="min-w-0">
-            {onSale && <s className="block text-[13px] text-ink-mute">{num(product.oldPrice)} {cur}</s>}
-            <span className={`price block text-[15px] font-semibold leading-tight sm:text-[18px] md:text-[20px] ${onSale ? "text-anor" : ""}`}>
+            {onSale && <s className="block text-[13px] text-anor">{num(product.oldPrice)} {cur}</s>}
+            <span className={`price block text-[15px] font-semibold leading-tight sm:text-[18px] md:text-[20px] text-taj-deep`}>
               {num(product.price)}
               <span className="ml-1 text-[0.7em] font-medium">{cur}</span>
             </span>

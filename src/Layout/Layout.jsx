@@ -216,6 +216,17 @@ const Layout = () => {
                             {t(item.key)}
                         </NavLink>
                     ))}
+                    {/* На телефоне ссылки на заказы и админку живут в меню: в шапке им не хватает места */}
+                    {user && (
+                        <NavLink to="/orders" onClick={() => setMenuOpen(false)} className={(s) => `${navClass(s)} md:hidden`}>
+                            {t("header.myOrders")}
+                        </NavLink>
+                    )}
+                    {isAdmin && (
+                        <Link to="/admin" onClick={() => setMenuOpen(false)} className="mt-1 rounded-full bg-taj px-4 py-2.5 text-[15px] font-semibold text-black sm:hidden">
+                            {t("header.admin")}
+                        </Link>
+                    )}
                 </nav>
             </header>
 

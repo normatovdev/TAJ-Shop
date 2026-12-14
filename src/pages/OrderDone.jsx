@@ -41,7 +41,7 @@ const OrderDone = () => {
             </div>
             <p className="mt-4 flex items-end justify-between border-t border-line pt-4">
               <span className="font-semibold">{t("checkout.toPay")}</span>
-              <span className="price text-[26px] font-semibold">{money(order.total)}</span>
+              <span className="price text-[26px] font-semibold text-taj-deep">{money(order.total)}</span>
             </p>
           </div>
         )}

@@ -91,13 +91,13 @@ export default function HeroSwiperg() {
 
             {slide.price != null && (
               <div className="mt-7 flex flex-wrap items-end gap-x-4 gap-y-2">
-                <span className={`price text-[40px] font-semibold leading-none md:text-[60px] ${text}`}>
+                <span className={`price text-[40px] font-semibold leading-none md:text-[60px] ${dark ? "text-taj" : "text-[#08792c]"}`}>
                   {num(slide.price)}
                   <span className="ml-2 text-[0.45em] font-medium">{cur}</span>
                 </span>
                 {hasOld && (
                   <span className="flex items-center gap-2 pb-1">
-                    <s className={`text-base ${soft}`}>{num(slide.old_price)} {cur}</s>
+                    <s className={`text-base ${dark ? "text-[#ff6b7d]" : "text-[#e0243c]"}`}>{num(slide.old_price)} {cur}</s>
                     <span className="rounded-full bg-anor px-2.5 py-1 text-sm font-bold text-white">−{percent}%</span>
                   </span>
                 )}

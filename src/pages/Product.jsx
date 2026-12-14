@@ -128,11 +128,11 @@ const Product = () => {
           <div className="mt-8 border-t border-line pt-6">
             {onSale && (
               <p className="flex items-center gap-2 text-[15px] text-ink-mute">
-                <s>{money(product.oldPrice)}</s>
-                <span className="font-semibold text-anor">{t("product.save", { sum: money(product.oldPrice - product.price) })}</span>
+                <s className="text-anor">{money(product.oldPrice)}</s>
+                <span className="font-semibold text-taj-deep">{t("product.save", { sum: money(product.oldPrice - product.price) })}</span>
               </p>
             )}
-            <p className={`price mt-1 text-[40px] font-semibold leading-none md:text-[52px] ${onSale ? "text-anor" : ""}`}>
+            <p className={`price mt-1 text-[40px] font-semibold leading-none md:text-[52px] text-taj-deep`}>
               {num(product.price)}
               <span className="ml-2 text-[0.45em] font-medium">{cur}</span>
             </p>

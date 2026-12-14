@@ -97,7 +97,7 @@ const Cart = () => {
                       <Plus width={18} height={18} fill="currentColor" />
                     </button>
                   </div>
-                  <p className="price text-[20px] font-semibold">{money(item.price * item.qty)}</p>
+                  <p className="price text-[20px] font-semibold text-taj-deep">{money(item.price * item.qty)}</p>
                 </div>
               </div>
             </div>
@@ -131,7 +131,7 @@ const Cart = () => {
 
             <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-5">
               <span className="font-semibold">{t("cart.total")}</span>
-              <span className="price text-[30px] font-semibold leading-none">{money(total)}</span>
+              <span className="price text-[30px] font-semibold leading-none text-taj-deep">{money(total)}</span>
             </div>
 
             <label htmlFor="promo" className="mt-6 block text-sm font-medium text-ink-soft">{t("cart.promo")}</label>

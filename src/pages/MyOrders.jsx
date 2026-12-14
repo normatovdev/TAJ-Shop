@@ -73,7 +73,7 @@ const MyOrders = () => {
                     <br />
                     {t(`pay.${o.payment}`)}
                   </p>
-                  <p className="price text-[22px] font-semibold text-ink">{money(Number(o.total))}</p>
+                  <p className="price text-[22px] font-semibold text-taj-deep">{money(Number(o.total))}</p>
                 </div>
               </article>
             );
