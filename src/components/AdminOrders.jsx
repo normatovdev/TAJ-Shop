@@ -51,16 +51,16 @@ const AdminOrders = () => {
 
     return (
         <div>
-            <div className="mt-[30px] flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[25px] font-bold">Заказы</h2>
-                <button onClick={load} className="rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-50">Обновить</button>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-[22px] font-bold md:text-[25px]">Заказы</h2>
+                <button onClick={load} className="rounded-xl border border-gray-300 bg-white px-4 py-2 hover:bg-gray-50">Обновить</button>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
                 {filters.map(([key, label]) => (
                     <button
                         key={key}
                         onClick={() => setFilter(key)}
-                        className={`rounded-full px-4 py-1.5 text-sm font-semibold ${filter === key ? "bg-black text-white" : "bg-white border border-gray-300"}`}
+                        className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold ${filter === key ? "bg-black text-white" : "bg-white border border-gray-300"}`}
                     >
                         {label} · {countOf(key)}
                     </button>
@@ -71,22 +71,22 @@ const AdminOrders = () => {
             <div className="mt-[15px] flex flex-col gap-3">
                 {shown.length === 0 && <p className="text-gray-500">Заказов нет</p>}
                 {shown.map((o) => (
-                    <div key={o.id} className={`rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.08)] ${o.status === "new" ? "ring-2 ring-green-500" : ""}`}>
+                    <div key={o.id} className={`rounded-2xl bg-white p-4 md:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.08)] ${o.status === "new" ? "ring-2 ring-green-500" : ""}`}>
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
+                            <div className="min-w-0 flex-1">
                                 <p className="text-lg font-bold">№{o.id} · {formatDate(o.created_at)}</p>
                                 <p className="mt-1">
                                     <b>{o.customer_name}</b>, <a href={`tel:${o.phone.replace(/[^\d+]/g, "")}`} className="text-green-700 underline">{o.phone}</a>
                                 </p>
-                                <p className="text-gray-600">{o.address}</p>
+                                <p className="break-words text-gray-600">{o.address}</p>
                                 {o.comment && <p className="mt-1 rounded-lg bg-yellow-50 px-2 py-1 text-sm">💬 {o.comment}</p>}
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="w-full sm:w-auto">
                                 <select
                                     value={o.status}
                                     disabled={savingId === o.id}
                                     onChange={(e) => setStatus(o, e.target.value)}
-                                    className="rounded-xl border border-gray-300 p-2 font-semibold"
+                                    className="w-full rounded-xl border border-gray-300 bg-white p-2.5 font-semibold"
                                 >
                                     {Object.entries(ORDER_STATUS).map(([k, s]) => (
                                         <option key={k} value={k}>{s.label}</option>
@@ -97,8 +97,8 @@ const AdminOrders = () => {
                         <ul className="mt-3 space-y-1 border-t border-gray-100 pt-3 text-sm">
                             {o.items.map((i) => (
                                 <li key={i.id} className="flex justify-between gap-3">
-                                    <span>{i.name} × {i.qty}</span>
-                                    <span>{money(Number(i.price) * i.qty)}</span>
+                                    <span className="min-w-0">{i.name} × {i.qty}</span>
+                                    <span className="shrink-0">{money(Number(i.price) * i.qty)}</span>
                                 </li>
                             ))}
                         </ul>

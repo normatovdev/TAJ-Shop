@@ -20,8 +20,9 @@ const emptyForm = {
 
 const badgePresets = ["Хит", "Новинка"]
 
-const field = "flex-1 min-w-[200px] rounded-xl border border-gray-300 p-3"
-const wide = "flex-[2] min-w-[260px] rounded-xl border border-gray-300 p-3"
+// На телефоне каждое поле во всю ширину, с 640px — в ряд
+const field = "w-full min-w-0 rounded-xl border border-gray-300 bg-white p-3 sm:w-auto sm:min-w-[200px] sm:flex-1"
+const wide = "w-full min-w-0 rounded-xl border border-gray-300 bg-white p-3 sm:w-auto sm:min-w-[260px] sm:flex-[2]"
 
 const fmt = (v) => (v === "" ? "" : Number(v).toLocaleString("ru-RU"))
 const digits = (v) => v.replace(/\D/g, "")
@@ -65,9 +66,9 @@ const SelectAdd = ({ label, none, value, options, onChange }) => {
     }
 
     return (
-        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:min-w-[200px] sm:flex-1">
             <span className="text-sm text-gray-500">{label}</span>
-            <select value={adding ? "__add" : value} onChange={choose} className="rounded-xl border border-gray-300 p-3">
+            <select value={adding ? "__add" : value} onChange={choose} className="rounded-xl border border-gray-300 bg-white p-3">
                 <option value="">{none}</option>
                 {list.map((o) => (
                     <option key={o} value={o}>{o}</option>
@@ -256,7 +257,7 @@ const AdminProducts = () => {
 
     return (
         <div>
-            <h2 className="text-[25px] font-bold mt-[30px]">{editingId ? "Изменить товар" : "Добавить товар"}</h2>
+            <h2 className="mt-4 text-[22px] font-bold md:text-[25px]">{editingId ? "Изменить товар" : "Добавить товар"}</h2>
             <form onSubmit={submit} className="flex flex-wrap gap-3 mt-[15px]">
                 <input name="name" value={form.name} onChange={change} placeholder="Название *" className={wide} />
                 <input name="description" value={form.description} onChange={change} placeholder="Описание (необязательно)" className={wide} />
@@ -271,7 +272,7 @@ const AdminProducts = () => {
                 <SelectAdd label="Метка" none="Авто (по скидке)" value={form.badge} options={badges} onChange={(v) => set("badge", v)} />
 
                 <input value={fmt(form.price)} onChange={(e) => set("price", digits(e.target.value))} inputMode="numeric" placeholder="Обычная цена, с. *" className={field} />
-                <label className="flex min-w-[200px] flex-1 items-center gap-2 p-3">
+                <label className="flex w-full items-center gap-2 p-3 sm:w-auto sm:min-w-[200px] sm:flex-1">
                     <input
                         type="checkbox"
                         checked={form.discount}
@@ -309,7 +310,7 @@ const AdminProducts = () => {
                 <div className="flex basis-full flex-col gap-2">
                     <p className="font-semibold">Дополнительные характеристики</p>
                     {form.custom.map((c, i) => (
-                        <div key={i} className="flex flex-wrap gap-2">
+                        <div key={i} className="flex flex-wrap gap-2 rounded-xl border border-dashed border-gray-300 p-2 sm:border-0 sm:p-0">
                             <input value={c.label} onChange={(e) => setCustom(i, "label", e.target.value)} placeholder="Название (например: Материал)" className={field} />
                             <input value={c.value} onChange={(e) => setCustom(i, "value", e.target.value)} placeholder="Значение" className={field} />
                             <button type="button" onClick={() => removeCustom(i)} className="rounded-xl border border-red-400 px-4 text-red-500 hover:bg-red-50">✕</button>
@@ -332,7 +333,7 @@ const AdminProducts = () => {
                     onChange={(e) => setFile(e.target.files[0])}
                     className={wide}
                 />
-                <div className="flex basis-full gap-2">
+                <div className="flex basis-full gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
                     <button disabled={saving} className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
                         {saving && <Spinner />}
                         {saving ? "Сохраняем..." : editingId ? "Сохранить" : "Добавить"}
@@ -345,20 +346,20 @@ const AdminProducts = () => {
             {message && <p className="mt-3 text-red-500">{message}</p>}
             {success && <p className="mt-3 text-green-600">{success}</p>}
 
-            <h2 className="mt-[30px] text-[25px] font-bold">Товары ({products.length})</h2>
+            <h2 className="mt-8 text-[22px] font-bold md:text-[25px]">Товары ({products.length})</h2>
             <div className="mt-[15px] flex flex-col gap-3">
                 {products.map((p) => (
                     <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
-                        <div className="flex items-center gap-3">
-                            {p.image_url && <img src={p.image_url} alt={p.name} className="h-[60px] w-[60px] object-contain" />}
-                            <div>
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                            {p.image_url && <img src={p.image_url} alt={p.name} className="h-[60px] w-[60px] shrink-0 object-contain" />}
+                            <div className="min-w-0">
                                 <p className="font-semibold">{p.name}</p>
                                 <p className="text-sm text-gray-500">
                                     {Number(p.price).toLocaleString("ru-RU")} с. · {titleOf(p.category) || "Без категории"}
                                 </p>
                             </div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex w-full gap-2 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
                             <button onClick={() => startEdit(p)} className="rounded-xl border border-green-600 px-4 py-2 text-green-600 hover:bg-green-50">Изменить</button>
                             <button onClick={() => remove(p.id)} className="rounded-xl border border-red-400 px-4 py-2 text-red-500 hover:bg-red-50">Удалить</button>
                         </div>

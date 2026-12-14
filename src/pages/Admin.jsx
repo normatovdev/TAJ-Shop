@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AdminProducts from '../components/AdminProducts.jsx'
 import Logo from '../assets/Logo.png'
@@ -12,6 +12,8 @@ const fetchCategories = async () => {
     const { data } = await supabase.from("categories").select("*").order("id")
     return data || []
 }
+
+const tabs = [["orders", "Заказы"], ["categories", "Категории"], ["products", "Товары"], ["slides", "Слайдер"]]
 
 const Spinner = () => (
     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -130,43 +132,50 @@ const Admin = () => {
     if (loading || !isAdmin) return null
 
     return (
-        <div className="w-[95%] max-w-[1400px] m-auto">
-            <div className="flex flex-wrap justify-between items-center gap-[15px]">
-                <div className='flex justify-between items-center w-[100%]'>
-                    <img src={Logo} alt="Logo" className='w-[300px]' />
-                    <div className="flex justify-center flex-col items-center mr-[80px]">
-                        <h1 className="text-[28px] md:text-[40px] font-[500]">Админ-панель</h1>
-                        <p className="text-gray-500">Вы вошли как {user.email}</p>
-                    </div>
-                    <button onClick={logout} className="rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">Выйти</button>
+        <div className="mx-auto w-full max-w-[1400px] px-4 md:px-6">
+            <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <img src={Logo} alt="TajShop" className="w-[120px] shrink-0 md:w-[180px]" />
+                <div className="order-last min-w-0 basis-full md:order-none md:basis-auto md:flex-1">
+                    <h1 className="text-[24px] font-bold leading-tight md:text-[32px]">Админ-панель</h1>
+                    <p className="truncate text-sm text-gray-500">Вы вошли как {user.email}</p>
                 </div>
-            </div>
+                <div className="ml-auto flex shrink-0 gap-2">
+                    <Link to="/" className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:bg-gray-50">На сайт</Link>
+                    <button onClick={logout} className="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700">Выйти</button>
+                </div>
+            </header>
 
-            <div className="flex flex-wrap gap-3 mt-[20px]">
-                <button onClick={() => setTab("orders")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "orders" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Заказы</button>
-                <button onClick={() => setTab("categories")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "categories" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Категории</button>
-                <button onClick={() => setTab("products")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "products" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Товары</button>
-                <button onClick={() => setTab("slides")} className={`rounded-xl px-5 py-2 font-semibold ${tab === "slides" ? "bg-green-600 text-white" : "border border-gray-300"}`}>Слайдер</button>
-            </div>
+            {/* На телефоне вкладки прокручиваются вбок и остаются вверху экрана */}
+            <nav className="sticky top-0 z-30 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-[#f2f4f1]/95 px-4 py-3 backdrop-blur [scrollbar-width:none] md:-mx-6 md:px-6">
+                {tabs.map(([key, label]) => (
+                    <button
+                        key={key}
+                        onClick={() => setTab(key)}
+                        className={`shrink-0 rounded-xl px-5 py-2 font-semibold ${tab === key ? "bg-green-600 text-white" : "border border-gray-300 bg-white"}`}
+                    >
+                        {label}
+                    </button>
+                ))}
+            </nav>
 
             {tab === "categories" && (
                 <>
-                    <h2 className="text-[25px] font-bold mt-[30px]">Категории</h2>
+                    <h2 className="mt-4 text-[22px] font-bold md:text-[25px]">Категории</h2>
                     <form onSubmit={addCategory} className="flex flex-wrap gap-3 mt-[15px]">
                         <input
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Название новой категории"
-                            className="flex-1 min-w-[240px] rounded-xl border border-gray-300 p-3"
+                            className="w-full min-w-0 rounded-xl border border-gray-300 bg-white p-3 sm:w-auto sm:min-w-[240px] sm:flex-1"
                         />
                         <input
                             key={inputKey}
                             type="file"
                             accept="image/*"
                             onChange={(e) => setFile(e.target.files[0])}
-                            className="flex-1 min-w-[240px] rounded-xl border border-gray-300 p-3"
+                            className="w-full min-w-0 rounded-xl border border-gray-300 bg-white p-3 sm:w-auto sm:min-w-[240px] sm:flex-1"
                         />
-                        <button disabled={adding} className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed">
+                        <button disabled={adding} className="flex w-full items-center sm:w-auto justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed">
                             {adding && <Spinner />}
                             {adding ? "Добавляем..." : "Добавить"}
                         </button>
@@ -179,37 +188,37 @@ const Admin = () => {
                             <div key={item.id} className="flex flex-wrap justify-between items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
                                 {editingId === item.id ? (
                                     <>
-                                        <div className="flex flex-wrap flex-1 items-center gap-3">
+                                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
                                             {item.image_url && <img src={item.image_url} alt={item.title} className="h-[50px] w-[50px] object-contain" />}
                                             <input
                                                 value={editTitle}
                                                 onChange={(e) => setEditTitle(e.target.value)}
-                                                className="flex-1 min-w-[200px] rounded-xl border border-gray-300 p-2"
+                                                className="w-full min-w-0 rounded-xl border border-gray-300 p-2 sm:w-auto sm:min-w-[200px] sm:flex-1"
                                             />
                                             <input
                                                 type="file"
                                                 accept="image/*"
                                                 onChange={(e) => setEditFile(e.target.files[0])}
-                                                className="flex-1 min-w-[200px] rounded-xl border border-gray-300 p-2"
+                                                className="w-full min-w-0 rounded-xl border border-gray-300 p-2 sm:w-auto sm:min-w-[200px] sm:flex-1"
                                             />
                                         </div>
-                                        <div className="flex gap-2">
-                                            <button onClick={() => saveCategory(item)} disabled={savingId !== null} className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed">
+                                        <div className="flex w-full gap-2 sm:w-auto">
+                                            <button onClick={() => saveCategory(item)} disabled={savingId !== null} className="flex flex-1 items-center sm:flex-none justify-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed">
                                                 {savingId === item.id && <Spinner />}
                                                 {savingId === item.id ? "Сохраняем..." : "Сохранить"}
                                             </button>
-                                            <button onClick={() => setEditingId(null)} disabled={savingId !== null} className="rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed">Отмена</button>
+                                            <button onClick={() => setEditingId(null)} disabled={savingId !== null} className="flex-1 rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none">Отмена</button>
                                         </div>
                                     </>
                                 ) : (
                                     <>
-                                        <div className="flex items-center gap-3">
-                                            {item.image_url && <img src={item.image_url} alt={item.title} className="h-[50px] w-[50px] object-contain" />}
-                                            <span className="font-semibold">{item.title}</span>
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            {item.image_url && <img src={item.image_url} alt={item.title} className="h-[50px] w-[50px] shrink-0 object-contain" />}
+                                            <span className="break-words font-semibold">{item.title}</span>
                                         </div>
-                                        <div className="flex gap-2">
-                                            <button onClick={() => startEdit(item)} className="rounded-xl border border-green-600 px-4 py-2 text-green-600 hover:bg-green-50">Изменить</button>
-                                            <button onClick={() => deleteCategory(item.id)} className="rounded-xl border border-red-400 px-4 py-2 text-red-500 hover:bg-red-50">Удалить</button>
+                                        <div className="flex w-full gap-2 sm:w-auto">
+                                            <button onClick={() => startEdit(item)} className="flex-1 sm:flex-none rounded-xl border border-green-600 px-4 py-2 text-green-600 hover:bg-green-50">Изменить</button>
+                                            <button onClick={() => deleteCategory(item.id)} className="flex-1 sm:flex-none rounded-xl border border-red-400 px-4 py-2 text-red-500 hover:bg-red-50">Удалить</button>
                                         </div>
                                     </>
                                 )}

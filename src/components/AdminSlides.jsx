@@ -13,8 +13,9 @@ const emptyForm = {
   theme: "green", button_text: "", link: "/categories", duration: "6", active: true,
 }
 
-const field = "flex-1 min-w-[200px] rounded-xl border border-gray-300 p-3"
-const wide = "flex-[2] min-w-[260px] rounded-xl border border-gray-300 p-3"
+// На телефоне каждое поле во всю ширину, с 640px — в ряд
+const field = "w-full min-w-0 rounded-xl border border-gray-300 bg-white p-3 sm:w-auto sm:min-w-[200px] sm:flex-1"
+const wide = "w-full min-w-0 rounded-xl border border-gray-300 bg-white p-3 sm:w-auto sm:min-w-[260px] sm:flex-[2]"
 
 const fmt = (v) => (v === "" || v === null ? "" : Number(v).toLocaleString("ru-RU"))
 const digits = (v) => v.replace(/\D/g, "")
@@ -170,7 +171,7 @@ const AdminSlides = () => {
 
   return (
     <div>
-      <h2 className="text-[25px] font-bold mt-[30px]">{editingId ? "Изменить слайд" : "Добавить слайд"}</h2>
+      <h2 className="mt-4 text-[22px] font-bold md:text-[25px]">{editingId ? "Изменить слайд" : "Добавить слайд"}</h2>
       <form onSubmit={submit} className="flex flex-wrap gap-3 mt-[15px]">
         <input name="title" value={form.title} onChange={change} placeholder="Заголовок *" className={wide} />
         <input name="accent" value={form.accent} onChange={change} placeholder="Подзаголовок (цветной текст)" className={wide} />
@@ -180,9 +181,9 @@ const AdminSlides = () => {
         <input value={fmt(form.price)} onChange={(e) => set("price", digits(e.target.value))} inputMode="numeric" placeholder="Цена, с." className={field} />
         <input value={fmt(form.old_price)} onChange={(e) => set("old_price", digits(e.target.value))} inputMode="numeric" placeholder="Старая цена, с. (если есть скидка)" className={field} />
 
-        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:min-w-[200px] sm:flex-1">
           <span className="text-sm text-gray-500">Цвет фона</span>
-          <select name="theme" value={form.theme} onChange={change} className="rounded-xl border border-gray-300 p-3">
+          <select name="theme" value={form.theme} onChange={change} className="rounded-xl border border-gray-300 bg-white p-3">
             {Object.entries(slideThemes).map(([key, t]) => (
               <option key={key} value={key}>{t.name}</option>
             ))}
@@ -191,21 +192,21 @@ const AdminSlides = () => {
         </div>
 
         <input name="button_text" value={form.button_text} onChange={change} placeholder="Текст кнопки (например: Купить)" className={field} />
-        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:min-w-[200px] sm:flex-1">
           <span className="text-sm text-gray-500">Кнопка ведёт на</span>
-          <select name="link" value={form.link} onChange={change} className="rounded-xl border border-gray-300 p-3">
+          <select name="link" value={form.link} onChange={change} className="rounded-xl border border-gray-300 bg-white p-3">
             {links.map((l) => (
               <option key={l.value} value={l.value}>{l.title}</option>
             ))}
           </select>
         </div>
 
-        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:min-w-[200px] sm:flex-1">
           <span className="text-sm text-gray-500">Время показа, секунд</span>
-          <input name="duration" type="number" min="2" max="60" value={form.duration} onChange={change} className="rounded-xl border border-gray-300 p-3" />
+          <input name="duration" type="number" min="2" max="60" value={form.duration} onChange={change} className="rounded-xl border border-gray-300 bg-white p-3" />
         </div>
 
-        <label className="flex min-w-[200px] flex-1 items-center gap-2 p-3">
+        <label className="flex w-full items-center gap-2 p-3 sm:w-auto sm:min-w-[200px] sm:flex-1">
           <input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} />
           Показывать на сайте
         </label>
@@ -217,7 +218,7 @@ const AdminSlides = () => {
           onChange={(e) => setFile(e.target.files[0])}
           className={wide}
         />
-        <div className="flex basis-full gap-2">
+        <div className="flex basis-full gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
           <button disabled={saving} className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60">
             {saving && <Spinner />}
             {saving ? "Сохраняем..." : editingId ? "Сохранить" : "Добавить"}
@@ -230,18 +231,18 @@ const AdminSlides = () => {
       {message && <p className="mt-3 text-red-500">{message}</p>}
       {success && <p className="mt-3 text-green-600">{success}</p>}
 
-      <h2 className="mt-[30px] text-[25px] font-bold">Слайды ({slides.length})</h2>
+      <h2 className="mt-8 text-[22px] font-bold md:text-[25px]">Слайды ({slides.length})</h2>
       <div className="mt-[15px] flex flex-col gap-3">
         {slides.map((s, i) => (
           <div key={s.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.08)] ${s.active ? "" : "opacity-60"}`}>
-            <div className="flex items-center gap-3">
-              {s.image_url && <img src={s.image_url} alt={s.title} className="h-[60px] w-[60px] object-contain" />}
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              {s.image_url && <img src={s.image_url} alt={s.title} className="h-[60px] w-[60px] shrink-0 object-contain" />}
               <div>
                 <p className="font-semibold">{s.title}</p>
                 <p className="text-sm text-gray-500">{s.duration} сек · {s.active ? "Показывается" : "Скрыт"}</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid w-full grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-1.5 text-sm sm:flex sm:w-auto sm:gap-2 sm:text-base [&>button]:px-2 sm:[&>button]:px-4">
               <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded-xl border border-gray-300 px-3 py-2 hover:bg-gray-50 disabled:opacity-40">↑</button>
               <button onClick={() => move(i, 1)} disabled={i === slides.length - 1} className="rounded-xl border border-gray-300 px-3 py-2 hover:bg-gray-50 disabled:opacity-40">↓</button>
               <button onClick={() => toggle(s)} className="rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-50">{s.active ? "Скрыть" : "Показать"}</button>
