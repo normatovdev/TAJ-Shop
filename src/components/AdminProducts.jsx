@@ -1,6 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { commonFields, fieldsFor } from '../data/specFields.js'
+import { uploadImage } from '../lib/uploadImage.js'
+
+const fetchProducts = async () => {
+    const { data } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id")
+    return data || []
+}
 
 const emptyForm = {
     name: "", description: "", price: "", discount: false, sale: "",
@@ -22,7 +32,7 @@ const autoWords = (parts) =>
         parts
             .join(" ")
             .toLowerCase()
-            .split(/[\s·,.;:()\/"]+/)
+            .split(/[\s·,.;:()/"]+/)
             .filter((w) => w.length > 1)
     )
 
@@ -98,17 +108,10 @@ const AdminProducts = () => {
     const [message, setMessage] = useState("")
     const [success, setSuccess] = useState("")
 
-    const loadProducts = async () => {
-        const { data } = await supabase
-            .from("products")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .order("id")
-        setProducts(data || [])
-    }
+    const loadProducts = () => fetchProducts().then(setProducts)
 
     useEffect(() => {
-        loadProducts()
+        fetchProducts().then(setProducts)
         supabase.from("categories").select("*").order("id").then(({ data }) => setCategories(data || []))
     }, [])
 
@@ -134,8 +137,6 @@ const AdminProducts = () => {
     const percent = form.discount && Number(form.sale) > 0 && Number(form.sale) < Number(form.price)
         ? Math.round((1 - Number(form.sale) / Number(form.price)) * 100)
         : 0
-            ? Math.round((1 - Number(form.price) / Number(form.old_price)) * 100)
-            : 0
 
     const setCustom = (i, key, value) =>
         set("custom", form.custom.map((c, j) => (j === i ? { ...c, [key]: value } : c)))
@@ -206,21 +207,20 @@ const AdminProducts = () => {
         setSuccess("")
         let image_url
         if (file) {
-            const ext = file.name.split(".").pop()
-            const path = `${Date.now()}.${ext}`
-            const { error: uploadError } = await supabase.storage.from("images").upload(path, file)
+            const { url, error: uploadError } = await uploadImage(file)
             if (uploadError) {
                 setMessage("Ошибка загрузки: " + uploadError.message)
                 setSaving(false)
                 return
             }
-            image_url = supabase.storage.from("images").getPublicUrl(path).data.publicUrl
+            image_url = url
         }
+        // В базе price — цена, по которой продаём; old_price — зачёркнутая обычная цена.
         const row = {
             name: form.name.trim(),
             description: form.description.trim() || null,
-            price,
-            old_price: form.discount ? oldPrice : null,
+            price: form.discount ? sale : price,
+            old_price: form.discount ? price : null,
             category: form.category === "" ? null : Number(form.category),
             badge: form.badge || (percent > 0 ? `-${percent}%` : null),
             brand: form.brand || null,

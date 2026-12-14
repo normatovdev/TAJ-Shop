@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Logo from '../assets/TajShop_tight_white.png'
 import Logo2 from '../assets/logo-phone.png'
-import {Eye, EyeSlash, ReplyBig } from '@boxicons/react'
+import { Eye, EyeSlash } from '@boxicons/react'
 import { Link } from 'react-router-dom'
 
 
@@ -27,7 +27,7 @@ export const LockIcon = () => (
 )
 
 export const Spinner = () => (
-  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
 )
 
 export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, autoComplete }) => {
@@ -35,8 +35,8 @@ export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, a
   const isPassword = type === "password"
 
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-gray-100 px-4 py-3 focus-within:ring-2 focus-within:ring-green-600">
-      <span className="text-gray-700">{icon}</span>
+    <div className="flex items-center gap-3 h-13 rounded-full bg-paper px-5 focus-within:ring-2 focus-within:ring-black">
+      <span className="text-ink-mute">{icon}</span>
       <input
         type={isPassword && show ? "text" : type}
         placeholder={placeholder}
@@ -46,7 +46,7 @@ export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, a
         className="min-w-0 flex-1 bg-transparent outline-none"
       />
       {isPassword && (
-        <button type="button" onClick={() => setShow(!show)} className="text-xs font-bold text-green-700">
+        <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Скрыть пароль" : "Показать пароль"} className="text-ink-mute hover:text-black">
           {show ? <Eye /> : <EyeSlash/> }
         </button>
       )}
@@ -56,26 +56,25 @@ export const AuthInput = ({ icon, type = "text", placeholder, value, onChange, a
 
 const AuthLayout = ({ title, subtitle, children }) => {
   return (
-    <div className="flex items-center justify-center bg-brand-blue-soft p-4">
-      <Link to="/" className='absolute right-7 top-7 bg-green-600 p-4 rounded-[15px] text-white flex justify-center items-center gap-2' fon>
-         <p className='font-bold'> В Главную </p> <ReplyBig fill="#ffffff" flip="horizontal" removePadding />
-      </Link>
-      <div className="relative flex w-full max-w-[920px] overflow-hidden rounded-[28px] bg-[#0A9A3A] shadow-2xl">
-        <div className="relative hidden flex-1 flex-col justify-between gap-8 overflow-hidden p-10 pr-20 text-white md:flex">
-          <div className="absolute -bottom-24 -left-24 h-[260px] w-[260px] rounded-full bg-white/10" />
-          <div className="absolute -top-20 right-10 h-[180px] w-[180px] rounded-full bg-white/10"  />
-
-          <div className="flex flex-col justify-center items-center gap-5">
-            <img src={Logo2} alt="Pohne" className='w-30'/>
-            <img src={Logo}  alt="" className='w-80' />
+    <div className="flex min-h-screen items-center justify-center bg-paper p-4">
+      <div className="flex w-full max-w-[960px] overflow-hidden rounded-[36px] bg-white">
+        <div className="relative hidden flex-1 flex-col justify-between overflow-hidden bg-black p-10 text-white md:flex">
+          <Link to="/" aria-label="TajShop — на главную"><img src={Logo} alt="TajShop" className="w-[150px]" /></Link>
+          <div className="relative flex flex-1 items-end justify-center py-8">
+            <div className="absolute left-1/2 top-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/5" />
+            <div className="absolute bottom-[14%] left-1/2 h-[60px] w-[70%] -translate-x-1/2 rounded-[50%] bg-taj/25" />
+            <img src={Logo2} alt="" className="relative mb-[10%] max-h-[260px] animate-rise object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]" />
           </div>
-
+          <p className="max-w-[300px] text-[15px] text-white/60">Избранное, корзина и история заказов сохраняются в вашем аккаунте.</p>
         </div>
 
-        <div className="relative flex flex-1 flex-col justify-center bg-white p-8 md:-ml-12 md:rounded-l-[48px] md:p-12">
-          <h1 className="text-[34px] font-black text-[#0F2A18]">{title}</h1>
-          <p className="mt-1 text-sm text-gray-500">{subtitle}</p>
-          <div className="mt-6 flex flex-col gap-4">{children}</div>
+        <div className="flex flex-1 flex-col justify-center p-8 md:p-12">
+          <Link to="/" className="mb-8 w-fit rounded-full bg-paper px-4 py-2 text-sm font-semibold hover:bg-black hover:text-white">
+            На главную
+          </Link>
+          <h1 className="font-display text-[34px] font-bold tracking-[-0.035em]">{title}</h1>
+          <p className="mt-2 text-ink-mute">{subtitle}</p>
+          <div className="mt-8 flex flex-col gap-4">{children}</div>
         </div>
       </div>
     </div>

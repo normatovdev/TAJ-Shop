@@ -1,65 +1,82 @@
-import React from 'react'
-import { NavLink, useSearchParams } from 'react-router-dom'
-import { useProducts } from '../data/useProducts.js';
-import { catalogcard } from "../data/Catalog_card.js";
-import HeroSwiperg from '../components/HeroSwiperg.jsx';
-import ProductCards from '../components/ProductCards.jsx'
-import CatalogCard from '../components/catalogCard.jsx';
+import { Link, useSearchParams } from 'react-router-dom'
+import { useProducts } from '../data/useProducts.js'
+import HeroSwiperg from '../components/HeroSwiperg.jsx'
+import ProductGrid from '../components/ProductGrid.jsx'
+import CatalogCard, { CatalogRow } from '../components/catalogCard.jsx'
+import { SectionHead } from '../components/PageHeader.jsx'
 import { useCategories } from '../data/useCategories.js'
-import star from '../assets/icon_star.png'
-import { ArrowToRightStroke } from '@boxicons/react';
+import { goods } from '../lib/plural.js'
 
+const normalize = (s) => (s || "").toLowerCase().replace(/ё/g, "е").trim()
+
+const MoreLink = ({ to, children }) => (
+  <Link to={to} className="rounded-full bg-white px-4 py-2 text-[15px] font-semibold transition-colors hover:bg-black hover:text-white">
+    {children}
+  </Link>
+)
 
 const Home = () => {
   const { categories } = useCategories()
-  const { products, loading} = useProducts()
+  const { products, loading } = useProducts()
   const [searchParams] = useSearchParams()
   const q = searchParams.get("q") || ""
 
-  const normalize = (s) => s.toLowerCase().replace(/ё/g, "е").trim()
+  if (q) {
+    const words = normalize(q).split(/\s+/)
+    const found = products.filter((p) => {
+      const text = normalize(`${p.name} ${p.description} ${p.keywords}`)
+      return words.every((word) => text.includes(word))
+    })
+    return (
+      <div className="wrap pt-10">
+        <SectionHead
+          title={`Поиск: «${q}»`}
+          note={loading ? "Ищем…" : `Нашлось ${goods(found.length)}`}
+          action={<MoreLink to="/">Сбросить поиск</MoreLink>}
+        />
+        <ProductGrid
+          products={found}
+          loading={loading}
+          empty={
+            <>
+              <p className="font-display text-xl font-bold">Ничего не нашлось</p>
+              <p className="mt-2 text-ink-mute">Проверьте написание или поищите по бренду, например «Xiaomi» или «Apple».</p>
+            </>
+          }
+        />
+      </div>
+    )
+  }
 
-  const filtered = products.filter((p) => {
-    const text = normalize(`${p.name} ${p.description} ${p.keywords}`)
-    return normalize(q)
-      .split(" ")
-      .every((word) => text.includes(word))
-  })
+  const sale = products
+    .filter((p) => p.oldPrice > p.price)
+    .sort((a, b) => a.price / a.oldPrice - b.price / b.oldPrice)
+    .slice(0, 5)
 
   return (
-    <div className='w-[85%] max-w-[1400px] m-auto'>
-      {!q && <HeroSwiperg />}
-      <div className="catalog flex flex-wrap justify-between items-center gap-[15px] m-[30px_0]">
-        <div className="div-for-text-and-star flex justify-center items-center">
-          <img src={star} alt="star" className='w-[40px] h-[40px] mr-[10px]' />
-          <div className="text flex justify-center flex-col items-start">
-            <h1 className="text-[25px] font-bold">Популярные Категории</h1>
-            <p className="text-gray-500">Хиты продаж которые выберают тысячи</p>
-          </div>
-        </div>
-        <div className="flex justify-around items-center gap-2 text-[17px] font-[500] text-green-600 cursor-pointer">
-          <NavLink to="/categories" className="flex justify-around items-center gap-2 text-[17px] font-[500] text-green-600 cursor-pointer transition-all duration-300 ease-in-out hover:scale-[1.025] "> Весь каталог<ArrowToRightStroke fill="#00ab3d" /></NavLink>
-        </div>
-      </div>
-      {!q && (
-        <div className="flex flex-wrap justify-center gap-[20px]">
+    <div className="wrap">
+      <HeroSwiperg />
+
+      <section className="mt-14">
+        <SectionHead title="Категории" action={<MoreLink to="/categories">Весь каталог</MoreLink>} />
+        <CatalogRow>
           {categories.map((item) => (
-            <CatalogCard
-              key={item.id}
-              item={item}
-              count={products.filter((p) => p.category === item.id).length}
-            />
+            <CatalogCard key={item.id} item={item} count={products.filter((p) => p.category === item.id).length} />
           ))}
-        </div>
+        </CatalogRow>
+      </section>
+
+      {sale.length > 0 && (
+        <section className="mt-14">
+          <SectionHead title="Самые большие скидки" action={<MoreLink to="/actions">Все акции</MoreLink>} />
+          <ProductGrid products={sale} />
+        </section>
       )}
-      <div className="flex justify-center items-start flex-wrap gap-x-[24px] mt-[50px]">
-        {filtered.map((p) => (
-          <ProductCards key={p.id} product={p} />
-        ))}
-      </div>
-      {loading && <div className="mx-auto mt-[30px] h-8 w-8 animate-spin rounded-full border-4 border-green-600 border-t-transparent" />}
-      {!loading && filtered.length === 0 && (
-        <p className="text-center mt-[30px]">Ничего не найдено</p>
-      )}
+
+      <section className="mt-14">
+        <SectionHead title="Все товары" note={loading ? null : goods(products.length)} />
+        <ProductGrid products={products} loading={loading} empty={<p className="text-ink-mute">Товары скоро появятся.</p>} />
+      </section>
     </div>
   )
 }

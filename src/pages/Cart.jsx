@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Minus, Plus, Trash, Truck, X } from "@boxicons/react";
+import { PageHeader } from "../components/PageHeader.jsx";
 import { FREE_DELIVERY_FROM, DELIVERY_PRICE, money } from "../data/Shop.js";
 import { useCart } from "../context/CartContext.jsx";
 import { useProducts } from "../data/useProducts.js";
@@ -38,260 +40,142 @@ const Cart = () => {
   const delivery = freeDelivery ? 0 : DELIVERY_PRICE;
   const total = subtotal - discount + delivery;
 
-  const breadcrumbs = (
-    <p className="text-xs text-gray-500">
-      <Link to="/" className="hover:text-green-700">
-        Главная
-      </Link>{" "}
-      / <span className="text-gray-700">Корзина</span>
-    </p>
-  );
-
-
   if (items.length === 0) {
     return (
-      <div className="bg-[#eef8f0] pb-16 pt-6">
-        <div className="mx-auto w-[85%] max-w-[1100px]">
-          {breadcrumbs}
-          <h1 className="mt-4 text-4xl font-extrabold text-green-950">
-            Корзина
-          </h1>
-          <div className="mt-8 rounded-3xl bg-white p-10 text-center shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
-            <p className="text-lg font-semibold text-gray-900">Корзина пуста</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Добавьте товары из каталога
-            </p>
-            <Link
-              to="/"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-green-600 px-6 py-3 text-sm font-semibold text-white hover:bg-green-700"
-            >
-              <i className="bx bx-left-arrow-alt text-xl" />
-              Перейти к покупкам
-            </Link>
-          </div>
+      <div className="wrap">
+        <PageHeader title="Корзина" />
+        <div className="rounded-[22px] bg-white px-6 py-16 text-center">
+          <p className="font-display text-xl font-bold">Корзина пуста</p>
+          <p className="mt-2 text-ink-mute">Добавьте товары из каталога, и они появятся здесь.</p>
+          <Link to="/categories" className="mt-6 inline-flex h-12 items-center rounded-full bg-taj px-6 font-semibold text-black hover:bg-taj-hover">
+            Открыть каталог
+          </Link>
         </div>
       </div>
     );
   }
 
+  const left = FREE_DELIVERY_FROM - subtotal;
+  const progress = Math.min(100, (subtotal / FREE_DELIVERY_FROM) * 100);
+
   return (
-    <div className="bg-[#eef8f0] pb-12 pt-6">
-      <div className="mx-auto w-[85%] max-w-[1100px]">
-        {breadcrumbs}
+    <div className="wrap">
+      <PageHeader title="Корзина">
+        {totalQty} {plural(totalQty, "товар", "товара", "товаров")} на {money(subtotal)}
+      </PageHeader>
 
-        <h1 className="mt-4 text-4xl font-extrabold text-green-950">Корзина</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {totalQty} {plural(totalQty, "товар", "товара", "товаров")} ·{" "}
-          {items.length}{" "}
-          {plural(items.length, "наименование", "наименования", "наименований")}
-        </p>
-
-        <div className="mt-6 flex flex-col lg:flex-row items-start gap-6">
-          <div className="flex flex-col gap-4 w-full lg:flex-1 min-w-0">
-            {/* Баннер доставки */}
-            <div className="flex items-center gap-3 rounded-2xl bg-green-100 px-4 py-3">
-              <i className="bx bx-package text-2xl text-green-700" />
-              <div className="flex-1">
-                {freeDelivery ? (
-                  <p className="text-sm font-bold text-green-950">
-                    Ваша доставка — бесплатно!
-                  </p>
-                ) : (
-                  <p className="text-sm font-bold text-green-950">
-                    До бесплатной доставки осталось{" "}
-                    {money(FREE_DELIVERY_FROM - subtotal)}
-                  </p>
-                )}
-                <p className="text-xs text-gray-500">
-                  Для заказов от {money(FREE_DELIVERY_FROM)} по Таджикистану
-                </p>
-              </div>
-              {freeDelivery && (
-                <i className="bx bx-check-circle text-2xl text-green-600" />
-              )}
+      <div className="flex flex-col items-start gap-4 lg:flex-row">
+        <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-1">
+          <div className="rounded-[22px] bg-white p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-taj text-black">
+                <Truck width={22} height={22} fill="currentColor" />
+              </span>
+              <p className="text-[15px] font-semibold">
+                {freeDelivery ? "Доставка по Душанбе будет бесплатной" : `До бесплатной доставки: ${money(left)}`}
+              </p>
             </div>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-paper" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full bg-taj transition-[width] duration-500" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
 
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.06)]"
-              >
-                <div className="flex gap-4">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-emerald-50">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-full w-full object-cover"
-                    />
+          {items.map((item) => (
+            <div key={item.id} className="flex gap-4 rounded-[22px] bg-white p-3 md:p-4">
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[16px] bg-paper md:h-28 md:w-28">
+                <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2 mix-blend-multiply" />
+              </div>
+
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold leading-snug">{item.name}</h3>
+                    <p className="mt-0.5 text-sm text-ink-mute">{money(item.price)} за штуку</p>
                   </div>
-
-                  <div className="flex-1">
-                    <h3 className="text-base font-bold text-gray-900">
-                      {item.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      {item.description}
-                    </p>
-                    <p className="mt-1 text-xs font-bold text-gray-900">
-                      {money(item.price)} / шт.
-                    </p>
-                  </div>
-
                   <button
                     onClick={() => removeFromCart(item.id)}
-                    aria-label="Удалить товар"
-                    className="h-8 w-8 text-gray-500 hover:text-red-500"
+                    aria-label={`Удалить ${item.name}`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-mute hover:bg-paper hover:text-anor"
                   >
-                    <i className="bx bx-trash text-xl" />
+                    <Trash width={20} height={20} fill="currentColor" />
                   </button>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-3 items-center justify-between border-t border-gray-100 pt-3">
-                  <div className="flex items-center gap-3 rounded-full border border-gray-200 px-2 py-1">
-                    <button
-                      onClick={() => decrease(item.id)}
-                      aria-label="Уменьшить количество"
-                      className="flex h-6 w-6 items-center justify-center text-gray-700 hover:text-green-700"
-                    >
-                      <i className="bx bx-minus" />
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
+                  <div className="flex items-center rounded-full bg-paper p-1">
+                    <button onClick={() => decrease(item.id)} aria-label="Уменьшить количество" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white">
+                      <Minus width={18} height={18} fill="currentColor" />
                     </button>
-                    <span className="min-w-4 text-center text-sm font-semibold">
-                      {item.qty}
-                    </span>
-                    <button
-                      onClick={() => addToCart(item.id)}
-                      aria-label="Увеличить количество"
-                      className="flex h-6 w-6 items-center justify-center text-gray-700 hover:text-green-700"
-                    >
-                      <i className="bx bx-plus" />
+                    <span className="min-w-8 text-center text-sm font-semibold">{item.qty}</span>
+                    <button onClick={() => addToCart(item.id)} aria-label="Увеличить количество" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white">
+                      <Plus width={18} height={18} fill="currentColor" />
                     </button>
                   </div>
-
-                  <div className="text-right">
-                    <p className="text-[11px] text-gray-500">
-                      Сумма за {item.qty} шт.
-                    </p>
-                    <p className="text-lg font-extrabold text-gray-900">
-                      {money(item.price * item.qty)}
-                    </p>
-                  </div>
+                  <p className="price text-[20px] font-semibold">{money(item.price * item.qty)}</p>
                 </div>
               </div>
-            ))}
-
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-green-700 hover:bg-green-50"
-            >
-              <i className="bx bx-left-arrow-alt text-xl" />
-              Продолжить покупки
-            </Link>
-
-            <div className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
-              <p className="text-sm font-bold text-gray-900">
-                Покупайте с уверенностью
-              </p>
-              <p className="mt-1 text-xs text-gray-500">
-                Оригинальная техника · Гарантия 12 месяцев · Возврат в течение
-                14 дней
-              </p>
             </div>
-          </div>
+          ))}
 
-          <div className="w-full lg:w-[340px] lg:shrink-0 lg:sticky lg:top-4">
-            <div className="rounded-3xl bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
-              <h2 className="text-xl font-extrabold text-green-950">
-                Ваш заказ
-              </h2>
-
-              <div className="mt-4 space-y-3 text-sm text-gray-600">
-                <div className="flex justify-between">
-                  <span>Товары ({totalQty} шт.)</span>
-                  <span className="font-bold text-gray-900">
-                    {money(subtotal)}
-                  </span>
-                </div>
-                {promoApplied && (
-                  <div className="flex justify-between">
-                    <span>Промокод {PROMO_CODE}</span>
-                    <span className="font-bold text-green-600">
-                      −{money(discount)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span>Доставка</span>
-                  <span className="font-bold text-gray-900">
-                    {money(delivery)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-3 items-center justify-between border-t border-gray-100 pt-4">
-                <span className="text-base font-extrabold text-gray-900">
-                  Итого
-                </span>
-                <span className="text-2xl font-extrabold text-gray-900">
-                  {money(total)}
-                </span>
-              </div>
-
-              <div className="mt-5">
-                <label className="text-xs font-semibold text-gray-700">
-                  Промокод
-                </label>
-                <div
-                  className={`mt-1 flex items-center rounded-xl border px-3 py-2.5 ${
-                    promoApplied
-                      ? "border-green-600 bg-green-50"
-                      : "border-gray-200"
-                  }`}
-                >
-                  <input
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Введите промокод"
-                    className="flex-1 bg-transparent text-sm font-semibold uppercase outline-none placeholder:font-normal placeholder:normal-case"
-                  />
-                  {promoInput && (
-                    <button
-                      onClick={() => setPromoInput("")}
-                      aria-label="Очистить промокод"
-                      className="text-gray-500 hover:text-gray-900"
-                    >
-                      <i className="bx bx-x text-xl" />
-                    </button>
-                  )}
-                </div>
-
-                {promoApplied && (
-                  <p className="mt-2 text-xs font-semibold text-green-700">
-                    Промокод применён. Вы сэкономили {money(discount)}.
-                  </p>
-                )}
-                {!promoApplied && promoInput.trim() !== "" && (
-                  <p className="mt-2 text-xs text-red-500">
-                    Такого промокода нет
-                  </p>
-                )}
-              </div>
-
-              <button className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-green-600 py-3.5 text-sm font-bold text-white transition-colors hover:bg-green-700">
-                <i className="bx bx-right-arrow-alt text-xl" />
-                Перейти к оформлению
-              </button>
-
-              <p className="mt-3 flex items-center gap-1.5 text-[11px] text-gray-500">
-                <i className="bx bx-lock-alt text-green-600" />
-                Безопасная оплата · Все цены в сомони
-              </p>
-            </div>
-
-            <p className="mt-3 text-center text-[11px] text-gray-500">
-              Сроки и адрес доставки можно выбрать на следующем шаге.
-            </p>
-          </div>
+          <Link to="/categories" className="w-fit rounded-full bg-white px-5 py-3 text-[15px] font-semibold hover:bg-black hover:text-white">
+            Продолжить покупки
+          </Link>
         </div>
+
+        <aside className="w-full lg:sticky lg:top-36 lg:w-[360px] lg:shrink-0">
+          <div className="rounded-[22px] bg-white p-6">
+            <h2 className="font-display text-[22px] font-bold tracking-[-0.03em]">Ваш заказ</h2>
+
+            <div className="mt-5 space-y-3 text-[15px] text-ink-soft">
+              <div className="flex justify-between gap-4">
+                <span>Товары, {totalQty} шт.</span>
+                <span className="font-semibold text-black">{money(subtotal)}</span>
+              </div>
+              {promoApplied && (
+                <div className="flex justify-between gap-4">
+                  <span>Промокод {PROMO_CODE}</span>
+                  <span className="font-semibold text-taj-deep">−{money(discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-4">
+                <span>Доставка</span>
+                <span className="font-semibold text-black">{delivery ? money(delivery) : "Бесплатно"}</span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-5">
+              <span className="font-semibold">Итого</span>
+              <span className="price text-[30px] font-semibold leading-none">{money(total)}</span>
+            </div>
+
+            <label htmlFor="promo" className="mt-6 block text-sm font-medium text-ink-soft">Промокод</label>
+            <div
+              className={`mt-1.5 flex h-12 items-center rounded-full px-4 transition-colors focus-within:ring-2 focus-within:ring-black ${
+                promoApplied ? "bg-taj/20" : "bg-paper"
+              }`}
+            >
+              <input
+                id="promo"
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value)}
+                placeholder="Если есть"
+                className="min-w-0 flex-1 bg-transparent text-sm font-semibold uppercase outline-none placeholder:font-normal placeholder:normal-case placeholder:text-ink-mute"
+              />
+              {promoInput && (
+                <button onClick={() => setPromoInput("")} aria-label="Очистить промокод" className="text-ink-mute hover:text-black">
+                  <X width={20} height={20} fill="currentColor" />
+                </button>
+              )}
+            </div>
+            {promoApplied && <p className="mt-2 text-sm font-medium text-taj-deep">Промокод применён: скидка {money(discount)}</p>}
+            {!promoApplied && promoInput.trim() !== "" && <p className="mt-2 text-sm text-anor">Такого промокода нет. Проверьте написание.</p>}
+
+            <button className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-taj text-[16px] font-semibold text-black transition-colors hover:bg-taj-hover">
+              Оформить заказ
+            </button>
+            <p className="mt-3 text-center text-[13px] text-ink-mute">Адрес и время доставки выберете на следующем шаге</p>
+          </div>
+        </aside>
       </div>
     </div>
   );

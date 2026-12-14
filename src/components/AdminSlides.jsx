@@ -1,6 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { slideThemes } from '../data/slideThemes.js'
+import { uploadImage } from '../lib/uploadImage.js'
+
+const fetchSlides = async () => {
+  const { data } = await supabase.from("slides").select("*").order("position").order("id")
+  return data || []
+}
 
 const emptyForm = {
   badge: "", title: "", accent: "", description: "", price: "", old_price: "",
@@ -28,13 +34,10 @@ const AdminSlides = () => {
   const [message, setMessage] = useState("")
   const [success, setSuccess] = useState("")
 
-  const loadSlides = async () => {
-    const { data } = await supabase.from("slides").select("*").order("position").order("id")
-    setSlides(data || [])
-  }
+  const loadSlides = () => fetchSlides().then(setSlides)
 
   useEffect(() => {
-    loadSlides()
+    fetchSlides().then(setSlides)
     supabase.from("categories").select("*").order("id").then(({ data }) => setCategories(data || []))
   }, [])
 
@@ -102,15 +105,13 @@ const AdminSlides = () => {
     setSuccess("")
     let image_url
     if (file) {
-      const ext = file.name.split(".").pop()
-      const path = `${Date.now()}.${ext}`
-      const { error: uploadError } = await supabase.storage.from("images").upload(path, file)
+      const { url, error: uploadError } = await uploadImage(file)
       if (uploadError) {
         setMessage("Ошибка загрузки: " + uploadError.message)
         setSaving(false)
         return
       }
-      image_url = supabase.storage.from("images").getPublicUrl(path).data.publicUrl
+      image_url = url
     }
     const row = {
       badge: form.badge.trim() || null,
@@ -186,7 +187,7 @@ const AdminSlides = () => {
               <option key={key} value={key}>{t.name}</option>
             ))}
           </select>
-          <div className={`h-6 rounded-lg bg-gradient-to-br ${(slideThemes[form.theme] || slideThemes.green).bg}`} />
+          <div className={`h-6 rounded-lg ${(slideThemes[form.theme] || slideThemes.green).bg}`} />
         </div>
 
         <input name="button_text" value={form.button_text} onChange={change} placeholder="Текст кнопки (например: Купить)" className={field} />

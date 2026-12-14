@@ -1,9 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AdminProducts from '../components/AdminProducts.jsx'
 import Logo from '../assets/Logo.png'
 import AdminSlides from '../components/AdminSlides.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { uploadImage } from '../lib/uploadImage.js'
+
+const fetchCategories = async () => {
+    const { data } = await supabase.from("categories").select("*").order("id")
+    return data || []
+}
 
 const Spinner = () => (
     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -11,7 +18,7 @@ const Spinner = () => (
 
 const Admin = () => {
     const navigate = useNavigate()
-    const [user, setUser] = useState(null)
+    const { user, isAdmin, loading, logout: signOut } = useAuth()
     const [tab, setTab] = useState("categories")
     const [categories, setCategories] = useState([])
     const [title, setTitle] = useState("")
@@ -25,38 +32,17 @@ const Admin = () => {
     const [editTitle, setEditTitle] = useState("")
     const [editFile, setEditFile] = useState(null)
 
-    const loadCategories = async () => {
-        const { data } = await supabase.from("categories").select("*").order("id")
-        setCategories(data || [])
-    }
+    const loadCategories = () => fetchCategories().then(setCategories)
 
     useEffect(() => {
-        supabase.auth.getSession().then(async ({ data }) => {
-            if (!data.session) {
-                navigate("/login")
-                return
-            }
-            const { data: row } = await supabase
-                .from("admins")
-                .select("user_id")
-                .eq("user_id", data.session.user.id)
-                .maybeSingle()
-            if (!row) {
-                navigate("/")
-                return
-            }
-            setUser(data.session.user)
-            loadCategories()
-        })
-    }, [])
+        if (loading) return
+        if (!user) navigate("/login")
+        else if (!isAdmin) navigate("/")
+    }, [loading, user, isAdmin, navigate])
 
-    const uploadImage = async (img) => {
-        const ext = img.name.split(".").pop()
-        const path = `${Date.now()}.${ext}`
-        const { error } = await supabase.storage.from("images").upload(path, img)
-        if (error) return { error }
-        return { url: supabase.storage.from("images").getPublicUrl(path).data.publicUrl }
-    }
+    useEffect(() => {
+        if (isAdmin) fetchCategories().then(setCategories)
+    }, [isAdmin])
 
     const addCategory = async (e) => {
         e.preventDefault()
@@ -136,11 +122,11 @@ const Admin = () => {
     }
 
     const logout = async () => {
-        await supabase.auth.signOut()
+        await signOut()
         navigate("/login")
     }
 
-    if (!user) return null
+    if (loading || !isAdmin) return null
 
     return (
         <div className="w-[95%] max-w-[1400px] m-auto">

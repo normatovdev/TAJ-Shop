@@ -1,17 +1,36 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
+import { goods } from '../lib/plural.js'
 
 const CatalogCard = ({ item, count, active }) => {
   return (
     <Link
-      to={`/categories?c=${item.id}`}
-      className={`flex flex-col items-center justify-between w-[150px] h-[190px] rounded-3xl bg-white p-3 shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition-all duration-300 hover:scale-[1.04] ${active ? "ring-2 ring-green-600" : " hover:border-green-400"}`}
+      to={active ? "/categories" : `/categories?c=${item.id}`}
+      aria-current={active ? "page" : undefined}
+      className={`group flex w-[132px] shrink-0 snap-start flex-col items-center rounded-[22px] p-3 text-center transition-colors md:w-auto ${
+        active ? "bg-black text-white" : "bg-white hover:bg-paper-deep"
+      }`}
     >
-      {item.image_url && <img src={item.image_url} alt={item.title} className="h-[110px] w-full object-contain p-[5px]" />}
-      <h3 className="text-base font-semibold text-gray-900 text-center">{item.title}</h3>
-      <p className="text-sm text-gray-500">{count} шт.</p>
+      <span className={`flex aspect-square w-full items-center justify-center rounded-full ${active ? "bg-white/10" : "bg-paper"}`}>
+        {item.image_url && (
+          <img
+            src={item.image_url}
+            alt=""
+            className={`h-[72%] w-[72%] object-contain transition-transform duration-300 group-hover:-translate-y-1 ${active ? "" : "mix-blend-multiply"}`}
+          />
+        )}
+      </span>
+      <span className="mt-3 line-clamp-1 text-[15px] font-semibold">{item.title}</span>
+      <span className={`text-[13px] ${active ? "text-white/60" : "text-ink-mute"}`}>
+        {goods(count)}
+      </span>
     </Link>
   )
 }
+
+export const CatalogRow = ({ children }) => (
+  <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] md:overflow-visible md:px-0">
+    {children}
+  </div>
+)
 
 export default CatalogCard

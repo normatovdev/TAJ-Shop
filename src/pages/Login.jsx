@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AuthLayout, { AuthInput, MailIcon, LockIcon, Spinner } from '../components/AuthLayout.jsx'
@@ -34,15 +34,15 @@ const Login = () => {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AuthInput icon={<MailIcon />} type="email" placeholder="Почта" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         <AuthInput icon={<LockIcon />} type="password" placeholder="Пароль" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        <button disabled={loading} className="flex items-center justify-center gap-2 rounded-xl bg-[#0A9A3A] py-3 font-semibold text-white transition hover:bg-[#078A32] disabled:cursor-not-allowed disabled:opacity-60">
+        {error && <p className="text-sm text-anor">{error}</p>}
+        <button disabled={loading} className="flex items-center justify-center gap-2 h-13 rounded-full bg-taj py-3.5 font-semibold text-black transition hover:bg-taj-hover disabled:cursor-not-allowed disabled:opacity-60">
           {loading && <Spinner />}
           {loading ? "Входим..." : "Войти"}
         </button>
       </form>
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-ink-mute">
         Нет аккаунта?{" "}
-        <Link to="/register" className="font-semibold text-green-700 hover:underline">Зарегистрироваться</Link>
+        <Link to="/register" className="font-semibold text-black underline decoration-taj decoration-2 underline-offset-4">Зарегистрироваться</Link>
       </p>
     </AuthLayout>
   )

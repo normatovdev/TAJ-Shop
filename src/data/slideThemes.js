@@ -1,8 +1,10 @@
+// Фон слайда. Ключи хранятся в базе (slides.theme), их не переименовывать.
+// bg — цвет панели, stage — цвет подиума под товаром, dark — светлый текст.
 export const slideThemes = {
-  green: { name: "Зелёная", bg: "from-[#EAF7EC] via-[#F0F9F1] to-[#CFF0D6]", dark: false },
-  blue: { name: "Синяя", bg: "from-[#E8EEFF] via-[#F2F6FF] to-[#D6E4FF]", dark: false },
-  gray: { name: "Серая", bg: "from-[#5A6E80] via-[#D6E0E8] to-[#FFFFFF]", dark: false },
-  pink: { name: "Розовая", bg: "from-[#FFE4EC] via-[#FFF0F5] to-[#FFD1DF]", dark: false },
-  sky: { name: "Небесная", bg: "from-[#5BB8FF] via-[#D6EFFF] to-[#FFFFFF]", dark: true },
-  night: { name: "Тёмная", bg: "from-[#1F2937] via-[#374151] to-[#111827]", dark: true },
+  green: { name: "Зелёная", bg: "bg-[#d4f5dc]", stage: "bg-[#b4ecc2]", dark: false },
+  blue: { name: "Синяя", bg: "bg-[#dbe4ff]", stage: "bg-[#c2d1ff]", dark: false },
+  gray: { name: "Серая", bg: "bg-[#e3e7e9]", stage: "bg-[#cdd4d8]", dark: false },
+  pink: { name: "Розовая", bg: "bg-[#fbe1e8]", stage: "bg-[#f6c7d4]", dark: false },
+  sky: { name: "Небесная", bg: "bg-[#d3ecfb]", stage: "bg-[#b5ddf6]", dark: false },
+  night: { name: "Тёмная", bg: "bg-[#16191d]", stage: "bg-[#2a2f35]", dark: true },
 };
