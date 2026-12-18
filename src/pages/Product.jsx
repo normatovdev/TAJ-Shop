@@ -7,7 +7,9 @@ import { useCart } from "../context/CartContext.jsx";
 import { useFavorites } from "../context/FavoritesContext.jsx";
 import ProductGrid from "../components/ProductGrid.jsx";
 import { SectionHead } from "../components/PageHeader.jsx";
-import { FREE_DELIVERY_FROM } from "../data/Shop.js";
+import { useShop } from "../context/SettingsContext.jsx";
+import { maxQty } from "../lib/order.js";
+import Reviews from "../components/Reviews.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
 import Tilt from "../components/Tilt.jsx";
 
@@ -20,6 +22,7 @@ const Product = () => {
   const { cart, addToCart, decrease } = useCart();
   const { favorites, toggleFavorite } = useFavorites();
   const { t, tp, money, num, cur } = useI18n();
+  const shop = useShop();
 
   const product = products.find((p) => String(p.id) === id);
 
@@ -62,6 +65,7 @@ const Product = () => {
   const percent = onSale ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   const badge = isAutoBadge(product.badge) ? null : product.badge;
   const specs = product.specs || [];
+  const max = maxQty(product);
   const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 5);
 
   return (
@@ -106,7 +110,7 @@ const Product = () => {
           <h1 className="mt-1 font-display text-[28px] font-bold leading-[1.08] tracking-[-0.035em] md:text-[40px]">{product.name}</h1>
 
           {product.rating > 0 && (
-            <p className="mt-3 flex items-center gap-1.5 text-[15px]">
+            <a href="#reviews" className="mt-3 flex w-fit items-center gap-1.5 text-[15px] hover:underline">
               <span className="text-tilla" aria-hidden>★</span>
               <span className="font-semibold">{product.rating}</span>
               {product.reviews > 0 && (
@@ -114,7 +118,7 @@ const Product = () => {
                   {tp("reviews", product.reviews)}
                 </span>
               )}
-            </p>
+            </a>
           )}
 
           {specs.length > 0 && (
@@ -136,6 +140,11 @@ const Product = () => {
               {num(product.price)}
               <span className="ml-2 text-[0.45em] font-medium">{cur}</span>
             </p>
+            {product.stock != null && (
+              <p className={`mt-3 text-[15px] font-semibold ${max === 0 ? "text-anor" : max <= 5 ? "text-[#b7791f] dark:text-tilla" : "text-taj-deep"}`}>
+                {max === 0 ? t("product.outOfStock") : max <= 5 ? t("product.left", { n: max }) : t("product.inStock")}
+              </p>
+            )}
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
@@ -146,7 +155,12 @@ const Product = () => {
                     <Minus width={20} height={20} fill="currentColor" />
                   </button>
                   <span key={qty} className="min-w-10 animate-pop text-center font-semibold">{qty}</span>
-                  <button onClick={() => addToCart(product.id)} aria-label={t("cart.inc")} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface">
+                  <button
+                    onClick={() => addToCart(product.id, max)}
+                    disabled={qty >= max}
+                    aria-label={t("cart.inc")}
+                    className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                  >
                     <Plus width={20} height={20} fill="currentColor" />
                   </button>
                 </div>
@@ -154,8 +168,12 @@ const Product = () => {
                   {t("product.toCart")}
                 </Link>
               </>
+            ) : max === 0 ? (
+              <span aria-disabled="true" className="flex h-14 flex-1 cursor-not-allowed items-center justify-center rounded-full bg-paper px-8 text-[16px] font-semibold text-ink-mute">
+                {t("product.outOfStock")}
+              </span>
             ) : (
-              <button onClick={() => addToCart(product.id)} className="flex h-14 flex-1 items-center justify-center rounded-full bg-taj px-8 text-[16px] font-semibold text-black transition hover:bg-taj-hover active:scale-[0.99]">
+              <button onClick={() => addToCart(product.id, max)} className="flex h-14 flex-1 items-center justify-center rounded-full bg-taj px-8 text-[16px] font-semibold text-black transition hover:bg-taj-hover active:scale-[0.99]">
                 {t("card.addCart")}
               </button>
             )}
@@ -172,9 +190,9 @@ const Product = () => {
           <ul className="mt-auto space-y-3 pt-8 text-[15px] text-ink-soft">
             <li className="flex items-center gap-3">
               <Truck width={22} height={22} fill="currentColor" className="shrink-0 text-taj-deep" />
-              {product.price >= FREE_DELIVERY_FROM
+              {product.price >= shop.free_from
                 ? t("product.freeDelivery")
-                : t("product.freeFrom", { sum: money(FREE_DELIVERY_FROM) })}
+                : t("product.freeFrom", { sum: money(shop.free_from) })}
             </li>
             <li className="flex items-center gap-3">
               <Shield width={22} height={22} fill="currentColor" className="shrink-0 text-taj-deep" /> {t("product.warranty")}
@@ -209,6 +227,8 @@ const Product = () => {
           )}
         </div>
       )}
+
+      <Reviews key={product.id} productId={product.id} />
 
       {related.length > 0 && (
         <section className="mt-14">

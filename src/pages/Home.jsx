@@ -52,7 +52,7 @@ const Home = () => {
     <div className="wrap">
       <HeroSwiperg />
 
-      <section className="mt-14">
+      <section className="reveal-3d mt-14">
         <SectionHead title={t("home.categories")} action={<MoreLink to="/categories">{t("home.allCatalog")}</MoreLink>} />
         <CatalogRow>
           {categories.map((item) => (

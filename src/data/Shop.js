@@ -1,7 +1,16 @@
-// Должно совпадать с free_from в supabase/orders.sql: итог заказа считает база
-export const FREE_DELIVERY_FROM = 500;
-export const DELIVERY_PRICE = 500;
-export const ADDRESS = "г. Худжанд, ул. Спортивная 12";
-export const PHONE = "+992 901 23 45 67";
-export const EMAIL = "support@greenshop.tj";
+// Контакты и условия доставки хранятся в базе (таблица shop_settings) и
+// меняются в админке, вкладка «Настройки». Здесь — значения на время загрузки.
+export const DEFAULT_SETTINGS = {
+  phone: "",
+  email: "",
+  address_ru: "",
+  address_tg: "",
+  address_en: "",
+  free_from: 99,
+  khujand_fee: 10,
+  other_fee: null,
+};
+
 export const money = (n) => `${n.toLocaleString("ru-RU")} с.`;
+
+export const telHref = (phone) => `tel:${(phone || "").replace(/[^\d+]/g, "")}`;

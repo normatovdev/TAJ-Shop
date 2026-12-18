@@ -1,13 +1,19 @@
-import { FREE_DELIVERY_FROM, DELIVERY_PRICE } from "../data/Shop.js";
 import { PageHeader } from "../components/PageHeader.jsx";
+import { useShop } from "../context/SettingsContext.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
 
 const Delivary = () => {
   const { t, money } = useI18n();
-  const free = money(FREE_DELIVERY_FROM);
+  const shop = useShop();
+  const free = money(shop.free_from);
   const rows = [
     { title: t("delivery.city"), value: t("delivery.free"), note: t("delivery.cityNote", { sum: free }) },
-    { title: t("delivery.small"), value: money(DELIVERY_PRICE), note: t("delivery.smallNote", { sum: free }) },
+    { title: t("delivery.small"), value: money(shop.khujand_fee), note: t("delivery.smallNote", { sum: free }) },
+    {
+      title: t("delivery.other"),
+      value: shop.other_fee == null ? t("delivery.agreedValue") : money(shop.other_fee),
+      note: t("delivery.otherNote"),
+    },
     { title: t("delivery.warranty"), value: t("delivery.warrantyValue"), note: t("promise.warranty.text") },
     { title: t("delivery.return"), value: t("delivery.returnValue"), note: t("promise.return.text") },
   ];

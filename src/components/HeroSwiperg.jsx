@@ -60,10 +60,10 @@ export default function HeroSwiperg() {
   const soft = dark ? "text-white/70" : "text-ink-soft";
 
   return (
-    <section aria-roledescription="карусель" aria-label={t("hero.label")} className="mt-6">
+    <section aria-roledescription="карусель" aria-label={t("hero.label")} className="hero-scroll mt-6">
       <div
         data-tilt-area
-        className={`relative touch-pan-y overflow-hidden rounded-[36px] transition-colors duration-700 ${panel}`}
+        className={`hero-panel relative touch-pan-y overflow-hidden rounded-[36px] transition-colors duration-700 ${panel}`}
         onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
         onFocus={() => setPaused(true)}
@@ -73,7 +73,9 @@ export default function HeroSwiperg() {
       >
         <div className="grid md:min-h-[540px] md:grid-cols-[1.1fr_1fr]">
           {/* Текст */}
-          <div key={`t${slide.id}`} className="order-2 flex animate-fade flex-col justify-center px-6 pb-28 pt-2 md:order-1 md:px-14 md:pb-32 md:pt-14">
+          {/* Внешняя обёртка — анимация при прокрутке, внутренняя — появление при смене слайда */}
+          <div className="hero-text order-2 flex md:order-1">
+          <div key={`t${slide.id}`} className="flex flex-1 animate-fade flex-col justify-center px-6 pb-28 pt-2 md:px-14 md:pb-32 md:pt-14">
             {slide.badge && (
               <span className={`mb-5 w-fit rounded-full px-3.5 py-1.5 text-sm font-semibold ${dark ? "bg-taj text-black" : "bg-black text-white"}`}>
                 {slide.badge}
@@ -123,14 +125,16 @@ export default function HeroSwiperg() {
               </Link>
             </div>
           </div>
+          </div>
 
           {/* Подиум с товаром */}
-          <div className="relative order-1 flex h-[300px] items-end justify-center md:order-2 md:h-auto md:pb-24">
+          <div className="hero-stage relative order-1 flex h-[300px] items-end justify-center md:order-2 md:h-auto md:pb-24">
             <div className={`absolute left-1/2 top-1/2 aspect-square w-[78%] max-w-[460px] -translate-x-1/2 -translate-y-[58%] rounded-full ${dark ? "bg-white/5" : "bg-white/45"}`} />
             <div className="absolute bottom-[14%] left-1/2 h-[64px] w-[70%] max-w-[420px] -translate-x-1/2 md:bottom-[18%] md:h-[90px]">
               <div className={`tilt-shadow animate-float-shadow h-full w-full rounded-[50%] ${stage}`} />
             </div>
-            <Tilt gyro max={16} glareMask={slide.image_url} className="animate-float z-[1] mb-[7%] max-w-[80%] md:mb-[9%]">
+            <div className="hero-product relative z-[1] mb-[7%] max-w-[80%] md:mb-[9%]">
+            <Tilt gyro max={16} glareMask={slide.image_url} className="animate-float">
               <img
                 key={`i${slide.id}`}
                 src={slide.image_url}
@@ -139,6 +143,7 @@ export default function HeroSwiperg() {
                 className="tilt-drop block max-h-[250px] w-auto max-w-full animate-rise object-contain md:max-h-[400px]"
               />
             </Tilt>
+            </div>
           </div>
         </div>
 

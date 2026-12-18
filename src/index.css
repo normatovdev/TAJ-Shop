@@ -210,3 +210,58 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+  3D при прокрутке (как на webild.io), без библиотек: CSS scroll-driven animations.
+  Chrome, Edge, Safari 26+. Где не поддерживается — всё просто стоит на месте.
+  Только при prefers-reduced-motion: no-preference.
+
+  .hero-scroll — слайдер «уезжает» при прокрутке: панель откидывается назад,
+                 товар поднимается и разворачивается, текст растворяется.
+  .reveal-3d   — блок «выплывает» из глубины, когда появляется снизу экрана.
+                 --i (0..4) — небольшая задержка для карточек в одном ряду.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero-scroll {
+      view-timeline-name: --hero;
+    }
+    .hero-panel,
+    .hero-text,
+    .hero-stage,
+    .hero-product {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero-panel { animation-name: hero-panel; transform-origin: 50% 100%; }
+    .hero-text { animation-name: hero-text; }
+    .hero-stage { animation-name: hero-stage; }
+    .hero-product { animation-name: hero-product; }
+
+    .reveal-3d {
+      animation: reveal-3d linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 7%) entry calc(75% + var(--i, 0) * 7%);
+      transform-origin: 50% 100%;
+    }
+  }
+}
+
+@keyframes hero-panel {
+  to { transform: perspective(1400px) rotateX(14deg) scale(0.9); opacity: 0.4; }
+}
+@keyframes hero-text {
+  to { transform: translateY(-70px); opacity: 0; }
+}
+@keyframes hero-stage {
+  to { transform: translateY(-40px) scale(1.08); }
+}
+@keyframes hero-product {
+  to { transform: perspective(900px) translateY(-50px) rotateY(-28deg) rotateZ(-6deg) scale(1.12); }
+}
+@keyframes reveal-3d {
+  from { opacity: 0; transform: perspective(1000px) translateY(70px) rotateX(28deg) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}

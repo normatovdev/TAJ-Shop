@@ -7,7 +7,8 @@ import { useCart } from '../context/CartContext.jsx'
 import { useTheme } from '../theme/ThemeContext.jsx'
 import { useI18n, rich } from '../i18n/I18nContext.jsx'
 import { LANGS } from '../i18n/dict.js'
-import { PHONE, EMAIL, FREE_DELIVERY_FROM } from '../data/Shop.js'
+import { telHref } from '../data/Shop.js'
+import { useShop } from '../context/SettingsContext.jsx'
 import { NavLink, Outlet, useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom'
 import {
     Cart, Heart, User, Search, Menu, X, Phone, Envelope, LocationPin,
@@ -124,6 +125,7 @@ const Layout = () => {
     const { cart } = useCart()
     const { user, isAdmin } = useAuth()
     const { t, money } = useI18n()
+    const shop = useShop()
     const cartCount = cart.reduce((sum, item) => sum + item.qty, 0)
 
     if (pathname === "/login" || pathname === "/register") {
@@ -139,7 +141,7 @@ const Layout = () => {
     }
 
     const promises = [
-        { Icon: Truck, title: t("promise.delivery.title"), text: t("promise.delivery.text", { sum: money(FREE_DELIVERY_FROM) }) },
+        { Icon: Truck, title: t("promise.delivery.title"), text: t("promise.delivery.text", { sum: money(shop.free_from) }) },
         { Icon: Shield, title: t("promise.warranty.title"), text: t("promise.warranty.text") },
         { Icon: Undo, title: t("promise.return.title"), text: t("promise.return.text") },
     ]
@@ -154,12 +156,14 @@ const Layout = () => {
             <div className="bg-black text-[13px] text-white/80">
                 <div className="wrap flex h-10 items-center justify-between gap-3">
                     <span className="min-w-0 truncate">
-                        {rich(t("top.free"), { sum: <b className="font-semibold text-taj">{money(FREE_DELIVERY_FROM)}</b> })}
+                        {rich(t("top.free"), { sum: <b className="font-semibold text-taj">{money(shop.free_from)}</b> })}
                     </span>
                     <div className="flex shrink-0 items-center gap-4">
-                        <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="hidden font-medium text-white hover:text-taj lg:block">
-                            {PHONE}
-                        </a>
+                        {shop.phone && (
+                            <a href={telHref(shop.phone)} className="hidden font-medium text-white hover:text-taj lg:block">
+                                {shop.phone}
+                            </a>
+                        )}
                         <Preferences />
                     </div>
                 </div>
@@ -266,15 +270,21 @@ const Layout = () => {
 
                     <div className="flex flex-col gap-3 text-sm">
                         <p className="font-semibold">{t("footer.contacts")}</p>
-                        <span className="flex items-start gap-2 text-white/60">
-                            <LocationPin width={18} height={18} fill="currentColor" className="mt-px shrink-0" /> {t("shop.address")}
-                        </span>
-                        <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
-                            <Phone width={18} height={18} fill="currentColor" /> {PHONE}
-                        </a>
-                        <a href={`mailto:${EMAIL}`} className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
-                            <Envelope width={18} height={18} fill="currentColor" /> {EMAIL}
-                        </a>
+                        {shop.address && (
+                            <span className="flex items-start gap-2 text-white/60">
+                                <LocationPin width={18} height={18} fill="currentColor" className="mt-px shrink-0" /> {shop.address}
+                            </span>
+                        )}
+                        {shop.phone && (
+                            <a href={telHref(shop.phone)} className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
+                                <Phone width={18} height={18} fill="currentColor" /> {shop.phone}
+                            </a>
+                        )}
+                        {shop.email && (
+                            <a href={`mailto:${shop.email}`} className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
+                                <Envelope width={18} height={18} fill="currentColor" /> {shop.email}
+                            </a>
+                        )}
                     </div>
 
                     <div>

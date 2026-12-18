@@ -1,15 +1,17 @@
 import { Phone, Envelope, LocationPin } from "@boxicons/react";
-import { PHONE, EMAIL } from "../data/Shop.js";
+import { telHref } from "../data/Shop.js";
+import { useShop } from "../context/SettingsContext.jsx";
 import { PageHeader } from "../components/PageHeader.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
 
 const Contact = () => {
   const { t } = useI18n();
+  const shop = useShop();
   const items = [
-    { Icon: Phone, title: t("contact.call"), text: PHONE, href: `tel:${PHONE.replace(/\s/g, "")}`, big: true },
-    { Icon: Envelope, title: t("contact.mail"), text: EMAIL, href: `mailto:${EMAIL}` },
-    { Icon: LocationPin, title: t("contact.visit"), text: t("shop.address") },
-  ];
+    shop.phone && { Icon: Phone, title: t("contact.call"), text: shop.phone, href: telHref(shop.phone), big: true },
+    shop.email && { Icon: Envelope, title: t("contact.mail"), text: shop.email, href: `mailto:${shop.email}` },
+    shop.address && { Icon: LocationPin, title: t("contact.visit"), text: shop.address },
+  ].filter(Boolean);
 
   return (
     <div className="wrap">

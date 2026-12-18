@@ -1,20 +1,24 @@
-import { FREE_DELIVERY_FROM, DELIVERY_PRICE } from "../data/Shop.js";
+// Те же правила, что в функции place_order (supabase/shop_v2.sql).
+// Здесь — только для показа; итоговую сумму и остаток проверяет база.
+// settings — из useShop(): free_from, khujand_fee, other_fee.
 
-// Те же правила, что в функции place_order (supabase/orders.sql).
-// Здесь — только для показа; итоговую сумму считает база.
-export const PROMO_CODE = "GREEN10";
-export const PROMO_DISCOUNT = 10000;
+// Доставка: по Худжанду бесплатно от free_from, иначе khujand_fee.
+// Другие города — other_fee, а null значит «по договорённости».
+export function deliveryFor(city, subtotal, settings) {
+  if (city === "other") return settings.other_fee;
+  return subtotal >= settings.free_from ? 0 : settings.khujand_fee;
+}
 
-export const isPromoValid = (promo) => (promo || "").trim().toUpperCase() === PROMO_CODE;
-
-export function orderTotals(items, promo) {
+export function orderTotals(items, city, settings) {
   const qty = items.reduce((sum, i) => sum + i.qty, 0);
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const discount = isPromoValid(promo) ? Math.min(PROMO_DISCOUNT, subtotal) : 0;
-  const freeDelivery = subtotal >= FREE_DELIVERY_FROM;
-  const delivery = freeDelivery ? 0 : DELIVERY_PRICE;
-  return { qty, subtotal, discount, freeDelivery, delivery, total: subtotal - discount + delivery };
+  const delivery = deliveryFor(city, subtotal, settings);
+  return { qty, subtotal, delivery, freeDelivery: delivery === 0, total: subtotal + (delivery ?? 0) };
 }
+
+// Сколько штук можно положить в корзину. stock = null — остаток не ведётся.
+export const maxQty = (product) => (product?.stock == null ? 99 : Math.min(product.stock, 99));
+export const outOfStock = (product) => product?.stock === 0;
 
 // Товары корзины вместе с данными о товаре; пропавшие из каталога отбрасываются.
 export const cartItems = (cart, products) =>
@@ -36,6 +40,11 @@ export const ORDER_STATUS = {
 export const PAYMENT = {
   cash: "Наличными курьеру",
   card: "Картой курьеру",
+};
+
+export const CITY = {
+  khujand: "Худжанд",
+  other: "Другой город",
 };
 
 export const formatDate = (iso) =>

@@ -3,11 +3,11 @@ import { useFavorites } from "../context/FavoritesContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
 import { Cart, Check, Heart } from "@boxicons/react";
-import Tilt from "./Tilt.jsx";
+import { maxQty } from "../lib/order.js";
 
 const isAutoBadge = (b) => /^-\d+%$/.test(b || "");
 
-const ProductCards = ({ product }) => {
+const ProductCards = ({ product, index = 0 }) => {
   const { favorites, toggleFavorite } = useFavorites();
   const { cart, addToCart, removeFromCart } = useCart();
   const { t, tp, num, cur } = useI18n();
@@ -17,26 +17,26 @@ const ProductCards = ({ product }) => {
   const onSale = product.oldPrice > product.price;
   const percent = onSale ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   const badge = isAutoBadge(product.badge) ? null : product.badge;
+  const max = maxQty(product);
+  const soldOut = max === 0 && !qty;
 
   return (
-    <article className="group flex flex-col rounded-[22px] bg-surface p-2">
+    <article className="reveal-3d flex flex-col rounded-[22px] bg-surface p-2" style={{ "--i": index % 5 }}>
       {/* Подложка под фото всегда светлая: снимки сделаны на белом фоне */}
-      <div data-tilt-area className="relative aspect-square overflow-hidden rounded-[16px] bg-well">
-        {/* multiply на слое наклона: внутри него фото слилось бы с прозрачным, а не с подложкой */}
-        <Tilt max={12} className="h-full w-full mix-blend-multiply">
-          <Link to={`/product/${product.id}`} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
-            <img
-              src={product.image}
-              alt=""
-              loading="lazy"
-              draggable={false}
-              className="h-full w-full object-contain p-5 transition-transform duration-500 group-hover:scale-105"
-            />
-          </Link>
-        </Tilt>
+      <div className="relative aspect-square overflow-hidden rounded-[16px] bg-well">
+        <Link to={`/product/${product.id}`} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
+          <img
+            src={product.image}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className={`h-full w-full object-contain p-5 mix-blend-multiply ${soldOut ? "opacity-40 grayscale" : ""}`}
+          />
+        </Link>
         <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {onSale && <span className="rounded-full bg-[#e0243c] px-2 py-0.5 text-xs font-bold text-white">−{percent}%</span>}
           {badge && <span className="rounded-full bg-black px-2 py-0.5 text-xs font-semibold text-white">{badge}</span>}
+          {max === 0 && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-black">{t("product.outOfStock")}</span>}
         </div>
         <button
           onClick={() => toggleFavorite(product.id)}
@@ -85,11 +85,12 @@ const ProductCards = ({ product }) => {
           </div>
           {/* Первое нажатие кладёт товар в корзину, второе убирает. Цвет один, меняется значок */}
           <button
-            onClick={() => (qty ? removeFromCart(product.id) : addToCart(product.id))}
-            aria-label={qty ? t("card.removeCart") : t("card.addCart")}
+            onClick={() => (qty ? removeFromCart(product.id) : addToCart(product.id, max))}
+            disabled={soldOut}
+            aria-label={soldOut ? t("product.outOfStock") : qty ? t("card.removeCart") : t("card.addCart")}
             aria-pressed={qty > 0}
-            title={qty ? t("card.removeCart") : t("card.addCart")}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-taj text-black transition-colors hover:bg-taj-hover sm:h-11 sm:w-11"
+            title={soldOut ? t("product.outOfStock") : qty ? t("card.removeCart") : t("card.addCart")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-taj text-black transition-colors hover:bg-taj-hover disabled:cursor-not-allowed disabled:bg-paper disabled:text-ink-mute sm:h-11 sm:w-11"
           >
             {qty ? (
               <Check key="in" width={24} height={24} fill="currentColor" className="animate-pop" />

@@ -14,7 +14,7 @@ const fetchProducts = async () => {
 
 const emptyForm = {
     name: "", description: "", price: "", discount: false, sale: "",
-    category: "", badge: "", brand: "", rating: "", reviews: "", keywords: "",
+    category: "", badge: "", brand: "", stock: "", keywords: "",
     specs: {}, custom: [],
 }
 
@@ -98,6 +98,46 @@ const SelectAdd = ({ label, none, value, options, onChange }) => {
     )
 }
 
+// Остаток прямо в списке: поменяли число — Enter или клик мимо сохраняет
+const StockInput = ({ product, onSaved, onError }) => {
+    const initial = product.stock == null ? "" : String(product.stock)
+    const [value, setValue] = useState(initial)
+    const [saving, setSaving] = useState(false)
+
+    const save = async () => {
+        if (value === initial || saving) return
+        setSaving(true)
+        const { error } = await supabase.from("products").update({ stock: value === "" ? null : Number(value) }).eq("id", product.id)
+        setSaving(false)
+        if (error) {
+            onError("Ошибка: " + error.message)
+            setValue(initial)
+        } else {
+            onSaved()
+        }
+    }
+
+    const n = value === "" ? null : Number(value)
+    const tone = n === null ? "border-gray-300 text-gray-500" : n === 0 ? "border-red-400 bg-red-50 text-red-600" : n <= 5 ? "border-amber-400 bg-amber-50 text-amber-700" : "border-green-500 text-green-700"
+
+    return (
+        <label className="flex items-center gap-2 text-sm text-gray-500">
+            Остаток
+            <input
+                value={value}
+                onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))}
+                onBlur={save}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                inputMode="numeric"
+                placeholder="—"
+                title={n === null ? "Остаток не считается" : n === 0 ? "Нет в наличии" : `${n} шт.`}
+                disabled={saving}
+                className={`w-[72px] rounded-xl border-2 p-2 text-center font-semibold ${tone}`}
+            />
+        </label>
+    )
+}
+
 const AdminProducts = () => {
     const [products, setProducts] = useState([])
     const [categories, setCategories] = useState([])
@@ -170,8 +210,7 @@ const AdminProducts = () => {
             category: p.category ?? "",
             badge: p.badge && !/^-\d+%$/.test(p.badge) ? p.badge : "",
             brand: p.brand || "",
-            rating: p.rating ?? "",
-            reviews: p.reviews ?? "",
+            stock: p.stock == null ? "" : String(p.stock),
             keywords: p.keywords || "",
             specs,
             custom,
@@ -186,17 +225,12 @@ const AdminProducts = () => {
         if (saving) return
         const price = Number(form.price)
         const sale = Number(form.sale)
-        const rating = form.rating === "" ? 0 : Number(form.rating)
         if (!form.name.trim() || form.price === "") {
             setMessage("Укажите название и цену")
             return
         }
         if (form.discount && !(sale > 0 && sale < price)) {
             setMessage("Цена со скидкой должна быть меньше обычной")
-            return
-        }
-        if (isNaN(rating) || rating < 0 || rating > 5) {
-            setMessage("Оценка должна быть от 0 до 5")
             return
         }
         if (!editingId && !file) {
@@ -226,8 +260,7 @@ const AdminProducts = () => {
             badge: form.badge || (percent > 0 ? `-${percent}%` : null),
             brand: form.brand || null,
             specs: specsList,
-            rating,
-            reviews: form.reviews === "" ? 0 : Number(form.reviews),
+            stock: form.stock === "" ? null : Number(form.stock),
             keywords: uniq([...auto, ...form.keywords.toLowerCase().split(/\s+/)]).join(" ") || null,
         }
         if (image_url) row.image_url = image_url
@@ -287,8 +320,11 @@ const AdminProducts = () => {
                     </div>
                 )}
 
-                <input name="rating" type="number" min="0" max="5" step="0.1" value={form.rating} onChange={change} placeholder="Оценка (0-5)" className={field} />
-                <input value={fmt(form.reviews)} onChange={(e) => set("reviews", digits(e.target.value))} inputMode="numeric" placeholder="Количество отзывов" className={field} />
+                <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:min-w-[200px] sm:flex-1">
+                    <span className="text-sm text-gray-500">Остаток на складе, шт.</span>
+                    <input value={form.stock} onChange={(e) => set("stock", digits(e.target.value))} inputMode="numeric" placeholder="Пусто — не считать остаток" className="rounded-xl border border-gray-300 bg-white p-3" />
+                </div>
+                <p className="basis-full text-sm text-gray-500">Оценку и отзывы ставят покупатели после доставки — вручную их больше не вписать.</p>
 
                 <p className="basis-full pt-2 font-semibold">
                     {catFields.length > 0 ? `Характеристики: ${categoryTitle}` : "Характеристики"}
@@ -356,9 +392,11 @@ const AdminProducts = () => {
                                 <p className="font-semibold">{p.name}</p>
                                 <p className="text-sm text-gray-500">
                                     {Number(p.price).toLocaleString("ru-RU")} с. · {titleOf(p.category) || "Без категории"}
+                                    {p.reviews > 0 && ` · ★ ${Number(p.rating)} (${p.reviews})`}
                                 </p>
                             </div>
                         </div>
+                        <StockInput key={p.stock ?? "none"} product={p} onSaved={loadProducts} onError={setMessage} />
                         <div className="flex w-full gap-2 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
                             <button onClick={() => startEdit(p)} className="rounded-xl border border-green-600 px-4 py-2 text-green-600 hover:bg-green-50">Изменить</button>
                             <button onClick={() => remove(p.id)} className="rounded-xl border border-red-400 px-4 py-2 text-red-500 hover:bg-red-50">Удалить</button>

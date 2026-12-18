@@ -5,6 +5,8 @@ import AdminProducts from '../components/AdminProducts.jsx'
 import Logo from '../assets/Logo.png'
 import AdminSlides from '../components/AdminSlides.jsx'
 import AdminOrders from '../components/AdminOrders.jsx'
+import AdminReviews from '../components/AdminReviews.jsx'
+import AdminSettings from '../components/AdminSettings.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { uploadImage } from '../lib/uploadImage.js'
 
@@ -13,7 +15,7 @@ const fetchCategories = async () => {
     return data || []
 }
 
-const tabs = [["orders", "Заказы"], ["categories", "Категории"], ["products", "Товары"], ["slides", "Слайдер"]]
+const tabs = [["orders", "Заказы"], ["categories", "Категории"], ["products", "Товары"], ["slides", "Слайдер"], ["reviews", "Отзывы"], ["settings", "Настройки"]]
 
 const Spinner = () => (
     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -231,6 +233,8 @@ const Admin = () => {
             {tab === "orders" && <AdminOrders />}
             {tab === "products" && <AdminProducts />}
             {tab === "slides" && <AdminSlides />}
+            {tab === "reviews" && <AdminReviews />}
+            {tab === "settings" && <AdminSettings />}
         </div>
     )
 }

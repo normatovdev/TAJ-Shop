@@ -20,6 +20,7 @@ import { FavoritesProvider } from './context/FavoritesContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import { ThemeProvider } from './theme/ThemeContext.jsx'
 import { I18nProvider } from './i18n/I18nContext.jsx'
+import { SettingsProvider } from './context/SettingsContext.jsx'
 import './index.css'
 
 const router = createBrowserRouter([
@@ -79,6 +80,7 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <ThemeProvider>
     <I18nProvider>
+      <SettingsProvider>
       <AuthProvider>
         <FavoritesProvider>
           <CartProvider>
@@ -86,6 +88,7 @@ createRoot(document.getElementById('root')).render(
           </CartProvider>
         </FavoritesProvider>
       </AuthProvider>
+      </SettingsProvider>
     </I18nProvider>
   </ThemeProvider>
 )

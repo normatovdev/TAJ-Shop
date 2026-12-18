@@ -7,7 +7,7 @@ const CatalogCard = ({ item, count, active }) => {
     <Link
       to={active ? "/categories" : `/categories?c=${item.id}`}
       aria-current={active ? "page" : undefined}
-      className={`group flex w-[132px] shrink-0 snap-start flex-col items-center rounded-[22px] p-3 text-center transition-colors md:w-auto ${
+      className={`flex w-[132px] shrink-0 snap-start flex-col items-center rounded-[22px] p-3 text-center transition-colors md:w-auto ${
         active ? "bg-ink text-on-ink" : "bg-surface hover:bg-paper-deep"
       }`}
     >
@@ -16,7 +16,7 @@ const CatalogCard = ({ item, count, active }) => {
           <img
             src={item.image_url}
             alt=""
-            className="h-[72%] w-[72%] object-contain mix-blend-multiply transition-transform duration-300 group-hover:-translate-y-1"
+            className="h-[72%] w-[72%] object-contain mix-blend-multiply"
           />
         )}
       </span>

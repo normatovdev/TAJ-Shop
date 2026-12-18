@@ -18,6 +18,8 @@ export const useProducts = () => {
         cache = data.map((p) => ({
           ...p,
           oldPrice: p.old_price,
+          rating: Number(p.rating) || 0,
+          stock: p.stock ?? null,
           image: p.image_url,
         }));
         setProducts(cache);

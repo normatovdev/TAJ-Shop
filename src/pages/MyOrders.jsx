@@ -82,6 +82,7 @@ const MyOrders = () => {
                   </div>
                   <span className={`rounded-full px-3 py-1 text-sm font-semibold ${ORDER_STATUS[status].tone}`}>{t(`status.${status}`)}</span>
                 </div>
+                {status === "done" && <p className="mt-3 text-sm text-taj-deep">{t("orders.reviewHint")}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">
                   {o.items.map((i) => (
                     <Link key={i.id} to={`/product/${i.id}`} title={i.name} className="relative h-16 w-16 rounded-[14px] bg-well p-1.5">
@@ -98,7 +99,10 @@ const MyOrders = () => {
                     <br />
                     {t(`pay.${o.payment}`)}
                   </p>
-                  <p className="price text-[22px] font-semibold text-taj-deep">{money(Number(o.total))}</p>
+                  <p className="text-right">
+                    <span className="price block text-[22px] font-semibold text-taj-deep">{money(Number(o.total))}</span>
+                    {o.city === "other" && o.delivery == null && <span className="text-[13px] text-ink-mute">{t("orders.plusDelivery")}</span>}
+                  </p>
                 </div>
               </article>
             );

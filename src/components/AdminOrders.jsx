@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { money } from '../data/Shop.js'
-import { ORDER_STATUS, PAYMENT, formatDate } from '../lib/order.js'
+import { CITY, ORDER_STATUS, PAYMENT, formatDate } from '../lib/order.js'
 
 const fetchOrders = async () => {
     const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(300)
@@ -78,7 +78,7 @@ const AdminOrders = () => {
                                 <p className="mt-1">
                                     <b>{o.customer_name}</b>, <a href={`tel:${o.phone.replace(/[^\d+]/g, "")}`} className="text-green-700 underline">{o.phone}</a>
                                 </p>
-                                <p className="break-words text-gray-600">{o.address}</p>
+                                <p className="break-words text-gray-600">{CITY[o.city] ? `${CITY[o.city]}: ` : ""}{o.address}</p>
                                 {o.comment && <p className="mt-1 rounded-lg bg-yellow-50 px-2 py-1 text-sm">💬 {o.comment}</p>}
                             </div>
                             <div className="w-full sm:w-auto">
@@ -105,8 +105,8 @@ const AdminOrders = () => {
                         <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-3 text-sm text-gray-600">
                             <span>
                                 {PAYMENT[o.payment]}
-                                {Number(o.discount) > 0 && ` · промокод ${o.promo_code}: −${money(Number(o.discount))}`}
-                                {` · доставка ${Number(o.delivery) ? money(Number(o.delivery)) : "бесплатно"}`}
+                                {Number(o.discount) > 0 && ` · скидка −${money(Number(o.discount))}`}
+                                {` · доставка ${o.delivery == null ? "по договорённости" : Number(o.delivery) ? money(Number(o.delivery)) : "бесплатно"}`}
                             </span>
                             <b className="text-lg text-black">{money(Number(o.total))}</b>
                         </div>

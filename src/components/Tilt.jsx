@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
 
-// Объёмный наклон картинки товара.
-// Мышь — товар поворачивается за курсором над областью [data-tilt-area].
-// touch — на телефоне товар крутится пальцем (горизонтальный жест, вертикальный скроллит страницу).
+// Объёмный наклон картинки товара. На мышь не реагирует — только на телефоне:
+// touch — на телефоне товар крутится пальцем над областью [data-tilt-area] (горизонтальный жест, вертикальный скроллит страницу).
 // gyro — на телефоне товар наклоняется вместе с самим телефоном.
 // askMotion — на iPhone датчик наклона требует разрешения: спрашиваем при первом касании.
 // Значения пишутся CSS-переменными на область, без перерисовки React:
@@ -45,18 +44,12 @@ export default function Tilt({ children, className = "", max = 14, touch = false
     };
 
     const onMove = (e) => {
+      if (!drag) return;
       const r = area.getBoundingClientRect();
-      if (e.pointerType === "mouse") {
-        aim(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
-      } else if (drag) {
-        aim(drag.x + (e.clientX - drag.cx) / (r.width * 0.45), drag.y + (e.clientY - drag.cy) / (r.height * 0.6));
-      }
-    };
-    const onLeave = (e) => {
-      if (e.pointerType === "mouse") aim(0, 0);
+      aim(drag.x + (e.clientX - drag.cx) / (r.width * 0.45), drag.y + (e.clientY - drag.cy) / (r.height * 0.6));
     };
     const onDown = (e) => {
-      if (touch && e.pointerType !== "mouse") drag = { cx: e.clientX, cy: e.clientY, x: target.x, y: target.y };
+      if (e.pointerType !== "mouse") drag = { cx: e.clientX, cy: e.clientY, x: target.x, y: target.y };
     };
     const onUp = () => {
       if (!drag) return;
@@ -76,21 +69,23 @@ export default function Tilt({ children, className = "", max = 14, touch = false
       aim((e.gamma - base.g) / 18, (e.beta - base.b) / 18);
     };
 
-    area.addEventListener("pointermove", onMove);
-    area.addEventListener("pointerleave", onLeave);
-    area.addEventListener("pointerdown", onDown);
-    area.addEventListener("pointerup", onUp);
-    area.addEventListener("pointercancel", onUp);
+    if (touch) {
+      area.addEventListener("pointermove", onMove);
+      area.addEventListener("pointerdown", onDown);
+      area.addEventListener("pointerup", onUp);
+      area.addEventListener("pointercancel", onUp);
+    }
     const useGyro = gyro && coarse && "DeviceOrientationEvent" in window;
     if (useGyro) window.addEventListener("deviceorientation", onOrient);
 
     return () => {
       cancelAnimationFrame(frame);
-      area.removeEventListener("pointermove", onMove);
-      area.removeEventListener("pointerleave", onLeave);
-      area.removeEventListener("pointerdown", onDown);
-      area.removeEventListener("pointerup", onUp);
-      area.removeEventListener("pointercancel", onUp);
+      if (touch) {
+        area.removeEventListener("pointermove", onMove);
+        area.removeEventListener("pointerdown", onDown);
+        area.removeEventListener("pointerup", onUp);
+        area.removeEventListener("pointercancel", onUp);
+      }
       if (useGyro) window.removeEventListener("deviceorientation", onOrient);
     };
   }, [max, touch, gyro, askMotion]);

@@ -1,14 +1,19 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Check } from "@boxicons/react";
-import { PHONE } from "../data/Shop.js";
+import { telHref } from "../data/Shop.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useShop } from "../context/SettingsContext.jsx";
 import { useI18n, rich } from "../i18n/I18nContext.jsx";
 
 const OrderDone = () => {
   const { id } = useParams();
   const order = useLocation().state?.order;
   const { user } = useAuth();
+  const { phone } = useShop();
   const { t, money } = useI18n();
+
+  const city = order?.city === "other" ? null : order?.city === "khujand" ? t("checkout.cityKhujand") : null;
+  const delivery = order?.delivery == null ? t("delivery.agreed") : order.delivery ? money(order.delivery) : t("delivery.free");
 
   return (
     <div className="wrap pt-10">
@@ -32,11 +37,11 @@ const OrderDone = () => {
               ))}
             </ul>
             <div className="mt-4 space-y-1.5 border-t border-line pt-4 text-[15px] text-ink-soft">
-              {order.discount > 0 && (
-                <p className="flex justify-between gap-4"><span>{t("done.discount")}</span><span>−{money(order.discount)}</span></p>
-              )}
-              <p className="flex justify-between gap-4"><span>{t("cart.delivery")}</span><span>{order.delivery ? money(order.delivery) : t("delivery.free")}</span></p>
-              <p className="flex justify-between gap-4"><span>{t("done.address")}</span><span className="max-w-[60%] text-right">{order.address}</span></p>
+              <p className="flex justify-between gap-4"><span>{t("cart.delivery")}</span><span className="text-right">{delivery}</span></p>
+              <p className="flex justify-between gap-4">
+                <span>{t("done.address")}</span>
+                <span className="max-w-[60%] text-right">{city ? `${city}, ${order.address}` : order.address}</span>
+              </p>
               <p className="flex justify-between gap-4"><span>{t("done.payment")}</span><span>{t(`pay.${order.payment}`)}</span></p>
             </div>
             <p className="mt-4 flex items-end justify-between border-t border-line pt-4">
@@ -56,9 +61,11 @@ const OrderDone = () => {
             </Link>
           )}
         </div>
-        <p className="mt-6 text-sm text-ink-mute">
-          {t("done.questions")} <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="font-medium text-ink hover:underline">{PHONE}</a>
-        </p>
+        {phone && (
+          <p className="mt-6 text-sm text-ink-mute">
+            {t("done.questions")} <a href={telHref(phone)} className="font-medium text-ink hover:underline">{phone}</a>
+          </p>
+        )}
       </div>
     </div>
   );
