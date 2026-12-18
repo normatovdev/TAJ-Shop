@@ -103,6 +103,8 @@ const ru = {
   "contact.call": "Позвонить",
   "contact.mail": "Написать на почту",
   "contact.visit": "Приехать в магазин",
+  "contact.telegram": "Написать в Telegram",
+  "contact.instagram": "Мы в Instagram",
 
   "delivery.title": "Доставка и гарантия",
   "delivery.lead": "Сколько стоит доставка, сколько действует гарантия и как вернуть товар.",
@@ -367,6 +369,8 @@ const en = {
   "contact.call": "Call us",
   "contact.mail": "Email us",
   "contact.visit": "Visit the store",
+  "contact.telegram": "Message us on Telegram",
+  "contact.instagram": "Follow us on Instagram",
 
   "delivery.title": "Delivery and warranty",
   "delivery.lead": "Delivery costs, warranty terms and how to return an item.",
@@ -632,6 +636,8 @@ const tg = {
   "contact.call": "Занг задан",
   "contact.mail": "Ба почта навиштан",
   "contact.visit": "Ба мағоза омадан",
+  "contact.telegram": "Ба Telegram нависед",
+  "contact.instagram": "Мо дар Instagram",
 
   "delivery.title": "Расонидан ва кафолат",
   "delivery.lead": "Нархи расонидан, мӯҳлати кафолат ва тарзи баргардонидани мол.",

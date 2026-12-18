@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useShop } from '../context/SettingsContext.jsx'
+import { handle } from '../data/Shop.js'
 
 // Настройки магазина: контакты, доставка, уведомления о заказах в Telegram.
 
@@ -74,6 +75,9 @@ const AdminSettings = () => {
                 address_ru: d.address_ru || "", address_tg: d.address_tg || "", address_en: d.address_en || "",
                 free_from: String(d.free_from ?? ""), khujand_fee: String(d.khujand_fee ?? ""),
                 otherAgreed: d.other_fee == null, other_fee: d.other_fee == null ? "" : String(d.other_fee),
+                // поля появляются после supabase/socials.sql
+                hasSocial: "telegram" in d,
+                telegram: d.telegram ? "@" + d.telegram : "", instagram: d.instagram ? "@" + d.instagram : "",
             })
             const tk = sec.data?.telegram_token || ""
             const ch = sec.data?.telegram_chat_id || ""
@@ -112,6 +116,7 @@ const AdminSettings = () => {
             free_from: Number(form.free_from),
             khujand_fee: Number(form.khujand_fee),
             other_fee: form.otherAgreed ? null : Number(form.other_fee),
+            ...(form.hasSocial && { telegram: handle(form.telegram), instagram: handle(form.instagram) }),
         }).eq("id", 1)
         setSaving(false)
         if (error) {
@@ -226,6 +231,20 @@ const AdminSettings = () => {
                             <input value={form.address_en} onChange={(e) => set("address_en", e.target.value)} placeholder="… St, Khujand" className={input} />
                         </Field>
                     </div>
+                    {form.hasSocial ? (
+                        <div className="mt-3 grid gap-3 md:grid-cols-2">
+                            <Field label="Telegram" hint="@имя или ссылка t.me/… Пусто — не показываем">
+                                <input value={form.telegram} onChange={(e) => set("telegram", e.target.value)} placeholder="@tajshop" className={input} />
+                            </Field>
+                            <Field label="Instagram" hint="@имя или ссылка instagram.com/… Пусто — не показываем">
+                                <input value={form.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="@tajshop" className={input} />
+                            </Field>
+                        </div>
+                    ) : (
+                        <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                            Чтобы добавить Telegram и Instagram, выполните файл supabase/socials.sql в Supabase → SQL Editor.
+                        </p>
+                    )}
                 </section>
 
                 <section className={card}>

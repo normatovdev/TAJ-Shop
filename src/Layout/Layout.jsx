@@ -7,13 +7,13 @@ import { useCart } from '../context/CartContext.jsx'
 import { useTheme } from '../theme/ThemeContext.jsx'
 import { useI18n, rich } from '../i18n/I18nContext.jsx'
 import { LANGS } from '../i18n/dict.js'
-import { telHref } from '../data/Shop.js'
+import { telHref, handle, tgHref, igHref } from '../data/Shop.js'
 import { useShop } from '../context/SettingsContext.jsx'
 import { POLICY_LINKS } from '../data/policies.js'
 import { NavLink, Outlet, useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom'
 import {
     Cart, Heart, User, Search, Menu, X, Phone, Envelope, LocationPin,
-    Truck, Shield, Undo, Moon, Sun,
+    Telegram, Instagram, Truck, Shield, Undo, Moon, Sun,
 } from '@boxicons/react'
 
 const navItems = [
@@ -277,6 +277,16 @@ const Layout = () => {
                         {shop.email && (
                             <a href={`mailto:${shop.email}`} className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
                                 <Envelope width={18} height={18} fill="currentColor" /> {shop.email}
+                            </a>
+                        )}
+                        {handle(shop.telegram) && (
+                            <a href={tgHref(shop.telegram)} target="_blank" rel="noopener noreferrer" className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
+                                <Telegram width={18} height={18} fill="currentColor" pack="brands" /> @{handle(shop.telegram)}
+                            </a>
+                        )}
+                        {handle(shop.instagram) && (
+                            <a href={igHref(shop.instagram)} target="_blank" rel="noopener noreferrer" className="flex w-fit items-center gap-2 text-white/60 hover:text-taj">
+                                <Instagram width={18} height={18} fill="currentColor" pack="brands" /> @{handle(shop.instagram)}
                             </a>
                         )}
                     </div>
