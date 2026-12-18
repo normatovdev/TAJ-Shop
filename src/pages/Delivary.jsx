@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader.jsx";
 import { useShop } from "../context/SettingsContext.jsx";
 import { useI18n } from "../i18n/I18nContext.jsx";
@@ -35,6 +36,9 @@ const Delivary = () => {
           </div>
         ))}
       </div>
+      <Link to="/returns" className="mt-4 inline-flex rounded-full bg-surface px-5 py-3 text-[15px] font-semibold transition-colors hover:bg-ink hover:text-on-ink">
+        {t("delivery.more")} →
+      </Link>
     </div>
   );
 };

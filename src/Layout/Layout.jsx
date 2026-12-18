@@ -9,25 +9,19 @@ import { useI18n, rich } from '../i18n/I18nContext.jsx'
 import { LANGS } from '../i18n/dict.js'
 import { telHref } from '../data/Shop.js'
 import { useShop } from '../context/SettingsContext.jsx'
+import { POLICY_LINKS } from '../data/policies.js'
 import { NavLink, Outlet, useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom'
 import {
     Cart, Heart, User, Search, Menu, X, Phone, Envelope, LocationPin,
-    Telegram, Instagram, Youtube, Tiktok, Truck, Shield, Undo, Moon, Sun,
+    Truck, Shield, Undo, Moon, Sun,
 } from '@boxicons/react'
 
 const navItems = [
     { to: "/", key: "nav.home", end: true },
     { to: "/categories", key: "nav.categories" },
     { to: "/actions", key: "nav.actions" },
-    { to: "/delivary", key: "nav.delivery" },
+    { to: "/delivery", key: "nav.delivery" },
     { to: "/contact", key: "nav.contact" },
-]
-
-const socials = [
-    { label: "Telegram", Icon: Telegram },
-    { label: "Instagram", Icon: Instagram },
-    { label: "YouTube", Icon: Youtube },
-    { label: "TikTok", Icon: Tiktok },
 ]
 
 const IconLink = ({ to, label, Icon, count }) => {
@@ -287,34 +281,21 @@ const Layout = () => {
                         )}
                     </div>
 
-                    <div>
-                        <p className="text-sm font-semibold">{t("footer.newsletter")}</p>
-                        <form onSubmit={(e) => e.preventDefault()} className="mt-3 flex h-12 items-center rounded-full bg-white/10 pl-4 pr-1 focus-within:ring-2 focus-within:ring-taj">
-                            <input
-                                type="email"
-                                placeholder={t("footer.email")}
-                                aria-label={t("footer.email")}
-                                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none [--field-bg:#1a1a1a] [--field-fg:#fff] placeholder:text-white/40"
-                            />
-                            <button className="h-10 rounded-full bg-taj px-5 text-sm font-semibold text-black hover:bg-taj-hover">
-                                {t("footer.subscribe")}
-                            </button>
-                        </form>
-                        <div className="mt-5 flex gap-2">
-                            {socials.map(({ label, Icon }) => (
-                                <span key={label} title={label} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/80">
-                                    <Icon width={20} height={20} fill="currentColor" pack="brands" />
-                                </span>
-                            ))}
-                        </div>
-                    </div>
+                    <nav aria-label={t("footer.buyers")} className="flex flex-col gap-2 text-sm">
+                        <p className="mb-1 font-semibold">{t("footer.buyers")}</p>
+                        {POLICY_LINKS.map((l) => (
+                            <Link key={l.to} to={l.to} className="w-fit text-white/60 hover:text-taj">
+                                {t(l.key)}
+                            </Link>
+                        ))}
+                    </nav>
                 </div>
                 <div className="border-t border-white/10">
                     <div className="wrap flex flex-wrap justify-between gap-2 py-4 text-xs text-white/40">
                         <span>© 2026 TajShop</span>
                         <div className="flex gap-6">
-                            <a href="#" className="hover:text-white">{t("footer.privacy")}</a>
-                            <a href="#" className="hover:text-white">{t("footer.terms")}</a>
+                            <Link to="/privacy" className="hover:text-white">{t("policy.privacy")}</Link>
+                            <Link to="/terms" className="hover:text-white">{t("policy.terms")}</Link>
                         </div>
                     </div>
                 </div>

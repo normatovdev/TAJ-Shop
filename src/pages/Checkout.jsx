@@ -5,7 +5,7 @@ import { useCart } from "../context/CartContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useShop } from "../context/SettingsContext.jsx";
 import { useProducts } from "../data/useProducts.js";
-import { useI18n } from "../i18n/I18nContext.jsx";
+import { useI18n, rich } from "../i18n/I18nContext.jsx";
 import { PageHeader } from "../components/PageHeader.jsx";
 import { cartItems, orderTotals } from "../lib/order.js";
 
@@ -224,6 +224,12 @@ const Checkout = () => {
             </button>
             <p className="mt-3 text-center text-[13px] text-ink-mute">
               {user ? t("checkout.hintUser") : t("checkout.hintGuest")}
+            </p>
+            <p className="mt-2 text-center text-[13px] text-ink-mute">
+              {rich(t("checkout.agree"), {
+                terms: <Link to="/terms" target="_blank" className="underline hover:text-ink">{t("checkout.agreeTerms")}</Link>,
+                privacy: <Link to="/privacy" target="_blank" className="underline hover:text-ink">{t("checkout.agreePrivacy")}</Link>,
+              })}
             </p>
           </div>
         </aside>

@@ -15,6 +15,7 @@ import Product from './pages/Product.jsx'
 import Checkout from './pages/Checkout.jsx'
 import OrderDone from './pages/OrderDone.jsx'
 import MyOrders from './pages/MyOrders.jsx'
+import Policy from './pages/Policy.jsx'
 import { createRoot } from 'react-dom/client'
 import { FavoritesProvider } from './context/FavoritesContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
@@ -41,9 +42,14 @@ const router = createBrowserRouter([
         element: <Actions />
       },
       {
-        path: "delivary",
+        path: "delivery",
         element: <Delivary />
       },
+      // старый адрес с опечаткой — чтобы не сломать сохранённые ссылки
+      { path: "delivary", element: <Delivary /> },
+      { path: "terms", element: <Policy key="terms" doc="terms" /> },
+      { path: "returns", element: <Policy key="returns" doc="returns" /> },
+      { path: "privacy", element: <Policy key="privacy" doc="privacy" /> },
       {
         path: "contact",
         element: <Contact />
